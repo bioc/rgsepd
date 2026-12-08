@@ -1,22 +1,24 @@
 # setup the two test conditions, 'the contrast' we're going to test.
 GSEPD_ChangeConditions <- function(GSEPD, newConditions){
   newConditions = as.character(newConditions[1:2]) # cleanup
-  if(length(newConditions)==2){
-    samples_conds <-  as.character(GSEPD$sampleMeta$Condition[GSEPD$sampleMeta$Condition %in% newConditions])
-    tconds=table(samples_conds)
-    if(any(tconds)<1){#check that we're not missing any
-      missingno <- names(tconds[tconds<1])[1]
-      om <- sprintf("cannot set the comparison conditions to '%s' vs '%s' because sampleMeta$Condition has no samples of type '%s'",
-                    newConditions[1],newConditions[2],missingno)
-      stop(om)
-    }
-    conds=paste(samples_conds, tconds[samples_conds], sep=GSEPD$C2T_Delimiter)
-    GSEPD$Conditions <- sort(newConditions)
-    GSEPD$C2T<- sort(unique( as.character(factor(conds))  ))
-    return(GSEPD)
-  }else{
-    stop("must specify two conditions")
+  if(length(newConditions)!=2 || any(is.na(newConditions)) ||
+     newConditions[1]==newConditions[2]){
+    stop("must specify two distinct conditions")
   }
+  known <- unique(as.character(GSEPD$sampleMeta$Condition))
+  missingno <- setdiff(newConditions, known)
+  if(length(missingno) > 0){
+    om <- sprintf("cannot set the comparison conditions to '%s' vs '%s' because sampleMeta$Condition has no samples of type '%s'",
+                  newConditions[1], newConditions[2], missingno[1])
+    stop(om)
+  }
+  samples_conds <- as.character(GSEPD$sampleMeta$Condition[
+                    GSEPD$sampleMeta$Condition %in% newConditions])
+  tconds <- table(samples_conds)
+  conds <- paste(samples_conds, tconds[samples_conds], sep=GSEPD$C2T_Delimiter)
+  GSEPD$Conditions <- sort(newConditions)
+  GSEPD$C2T <- sort(unique( as.character(factor(conds)) ))
+  GSEPD
 }
 
 

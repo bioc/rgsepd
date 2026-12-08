@@ -54,26 +54,13 @@ test_that("GSEPD_ChangeConditions validates and labels counts", {
   withr::local_dir(withr::local_tempdir())
   d <- setup_micro()
   G <- GSEPD_INIT(finalCounts = as.matrix(d$m), sampleMeta = d$sm)
-  # SPEC (intended behavior): enable when Phase 1 fixes validation
-  skip("known defect: ChangeConditions accepts a single condition and unknown condition names")
-  expect_error(GSEPD_ChangeConditions(G, "adipose"), "two conditions")
+  # Phase 1 fix: validation is real now (was silently accepting both cases)
+  expect_error(GSEPD_ChangeConditions(G, "adipose"), "two distinct conditions")
+  expect_error(GSEPD_ChangeConditions(G, c("adipose", "adipose")), "two distinct conditions")
   expect_error(GSEPD_ChangeConditions(G, c("adipose", "liver")), "no samples of type")
-})
-
-test_that("CHARACTERIZATION: ChangeConditions currently under-validates", {
-  withr::local_dir(withr::local_tempdir())
-  d <- setup_micro()
-  G <- GSEPD_INIT(finalCounts = as.matrix(d$m), sampleMeta = d$sm)
-  # one condition silently yields a single-label C2T instead of erroring:
-  G1 <- GSEPD_ChangeConditions(G, "adipose")
-  expect_equal(G1$C2T, "adiposex4")
-  # an unknown second condition is silently ignored (never appears in C2T):
-  G2 <- GSEPD_ChangeConditions(G, c("adipose", "liver"))
-  expect_equal(G2$C2T, "adiposex4")
-  # happy path:
-  G3 <- GSEPD_ChangeConditions(G, c("blood", "adipose"))
-  expect_equal(G3$Conditions, c("adipose", "blood"))
-  expect_equal(G3$C2T, c("adiposex4", "bloodx4"))
+  G <- GSEPD_ChangeConditions(G, c("blood", "adipose"))
+  expect_equal(G$Conditions, c("adipose", "blood"))       # sorted
+  expect_equal(G$C2T, c("adiposex4", "bloodx4"))          # Nx label form
 })
 
 test_that("GSEPD_Process requires conditions first", {
