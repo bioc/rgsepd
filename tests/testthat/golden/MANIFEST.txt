@@ -1,0 +1,1 @@
+rgsepd devel@968b838 v1.47.0; DESeq2 1.54.1; goseq 1.66.0; AnnotationDbi 1.76.1; org.Hs.eg.db 3.24.6; GO.db 3.24.0; R 4.6.2; platform aarch64-apple-darwin27.0.0; fixture md5: c45a374dfe7bd6e5dcc13579c6f49c5f; seed 42; generated 2026-12-08
