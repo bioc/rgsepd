@@ -30,14 +30,10 @@ test_that("spine display functions render against a completed run", {
   grDevices::dev.off()
   expect_gt(file.size(hm), 1000)
 
-  # Phase 1 fix: unknown genes are reported AND a single surviving gene works
-  # (the old drop=TRUE subset crashed; spec pinned this as defect #3)
-  expect_message(GSEPD_Heatmap(G, genes = c(genes[1:2], "NM_000000.9")),
-                 "not found in count data")
-  pdf_one <- file.path(tempdir(), "hm1.pdf")
-  grDevices::pdf(pdf_one)
-  expect_no_error(GSEPD_Heatmap(G, genes = c(genes[1], "NM_000000.9")))
-  grDevices::dev.off()
+  # Phase 1 decision (Karl): degenerate <2 valid genes skips the heatmap
+  # with a message instead of drawing or crashing
+  expect_message(GSEPD_Heatmap(G, genes = c(genes[1], "NM_000000.9")),
+                 "skipping heatmap")
 
   # GSEPD_Pairs_Plot writes its own PDF into Output_SCGO
   GSEPD_Pairs_Plot(G, txIDs = genes[1:4], GO_Term = "GO:1234567",
