@@ -9,7 +9,11 @@ FIXTURE_CSV <- normalizePath(test_path("bodymap_small.csv"), mustWork = TRUE)
 GOLDEN_DIR  <- normalizePath(test_path("golden"), mustWork = TRUE)
 
 test_that("full pipeline reproduces golden outputs", {
-  skip_on_cran()  # ~20s: keep CRAN-style quick runs light; BioC builders run this
+  # run under R CMD check (NOT_CRAN=true) AND under covr (R_COVR=true;
+  # covr does NOT set NOT_CRAN, so plain skip_on_cran() would blindfold coverage)
+  skip_if_not(identical(Sys.getenv("NOT_CRAN"), "true") ||
+              identical(Sys.getenv("R_COVR"), "true"),
+              "fast local mode: set NOT_CRAN=true to include the golden")
   withr::local_dir(withr::local_tempdir())
 
   m <- read.csv(FIXTURE_CSV, row.names = 1, check.names = FALSE)
