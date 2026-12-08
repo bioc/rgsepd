@@ -3,8 +3,8 @@ Type: Package
 Title: Gene Set Enrichment / Projection Displays
 Version: 1.47.0
 Date: 2022-03-22
-Author: Karl Stamm
-Maintainer: Karl Stamm <karl.stamm@gmail.com>
+Authors@R: person(given = "Karl", family = "Stamm",
+                  email = "karl.stamm@gmail.com", role = c("aut", "cre"))
 Description: R/GSEPD is a bioinformatics package for R to help
         disambiguate transcriptome samples (a matrix of RNA-Seq counts
         at transcript IDs) by automating differential expression (with
