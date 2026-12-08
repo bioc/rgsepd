@@ -10,7 +10,10 @@ RefSeq_to_EG <- function(nm){
     return(NA)
   #else; do one:
   #hash::values(get("R2E", pkg_globals)[nm])
-  .getCache("R2E")[[nm]]
+  y <- .getCache("R2E")[[nm]]
+  if(length(y)==0)
+    return(NA)
+  y
 }
 
 EG_to_Name <- function(eg){
@@ -20,7 +23,10 @@ EG_to_Name <- function(eg){
     return(NA)
   #else; do one:
   #hash::values(get("E2H", pkg_globals)[eg])
-  .getCache("E2H")[[eg]]
+  y <- .getCache("E2H")[[eg]]
+  if(length(y)==0)
+    return(NA)
+  y
 }
 
 Name_to_RefSeq <- function(x){
@@ -30,7 +36,10 @@ Name_to_RefSeq <- function(x){
     return(NA)
   #else; do one:
   #hash::values(get("H2R", pkg_globals)[x])
-  .getCache("H2R")[[x]]
+  y <- .getCache("H2R")[[x]]
+  if(length(y)==0)
+    return(NA)
+  y
 }
 
 RefSeq_to_Name <- function(x){
