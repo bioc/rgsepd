@@ -20,7 +20,7 @@ GSEPD_INIT <- function( Output_Folder="OUT" ,finalCounts=NULL, sampleMeta=NULL,
     #new interface, DDS given.
     if(is.null(finalCounts) || is.null(sampleMeta)){
       GSEPD$finalCounts <- counts(DESeqDataSet)
-      GSEPD$sampleMeta <- DESeqDataSet@colData
+      GSEPD$sampleMeta <- colData(DESeqDataSet)
     }else{
       stop(" too much data given, you must specify either DESeqDataSet or finalCounts and sampleMeta")
     }

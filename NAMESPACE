@@ -23,6 +23,8 @@ import(AnnotationDbi)
 
 importFrom(gplots, heatmap.2)
 importFrom(SummarizedExperiment, assay)
+importFrom(BiocGenerics, counts)
+importFrom(SummarizedExperiment, colData)
 
 
 importFrom("grDevices", "colorRampPalette", "dev.off", "pdf", "png")

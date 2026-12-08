@@ -50,6 +50,18 @@ test_that("GSEPD_INIT config defaults are the documented ones", {
   expect_true(all(rowSums(G$finalCounts) > 0))
 })
 
+test_that("GSEPD_INIT accepts a DESeqDataSet (colData accessor path)", {
+  withr::local_dir(withr::local_tempdir())
+  d <- setup_micro()
+  cnt <- as.matrix(d$m)[, 1:6]
+  sm6 <- d$sm[1:6, ]
+  sm6$Condition <- factor(sm6$Condition)  # pre-factor: no conversion warnings
+  dds <- DESeq2::DESeqDataSetFromMatrix(cnt, sm6, ~ Condition)
+  G <- GSEPD_INIT(DESeqDataSet = dds)
+  expect_equal(ncol(G$finalCounts), 6)
+  expect_true(all(c("Sample", "Condition") %in% names(G$sampleMeta)))
+})
+
 test_that("GSEPD_ChangeConditions validates and labels counts", {
   withr::local_dir(withr::local_tempdir())
   d <- setup_micro()

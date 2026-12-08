@@ -83,7 +83,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     names(Segregation_PV)<- cats
     names(Segregation_Val)<- cats
     
-    for(i in 1:nrow(OM)){
+    for(i in seq_len(nrow(OM))){
       ExDP <- AssembleGOSTAT(cats[i])$DataProjection
       OM[i,] <-ExDP$alpha
       WhiteOut[i,]<-ExDP$beta
@@ -109,7 +109,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     
     GOPs <- rep(0,length(cats))
     GONames <- rep("",length(cats))
-    for(i in 1:length(cats)) { 
+    for(i in seq_along(cats)) { 
       roi <- (M.data$category == cats[i]) #find the entry in Mdata
       GONames[i] <- sprintf("%s %s",M.data$Term.x[roi][1], M.data$category[roi][1]); 
       GOPs[i] <- M.data$over_represented_padj.x[roi][1];
@@ -146,7 +146,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     OM.max <- apply(cbind(OM.A1,OM.A2),1,max)#*1.10
     #Z-scored OutMatrix
     zOM <- OM-min(OM)+1;
-    for(i in 1:nrow(zOM)){
+    for(i in seq_len(nrow(zOM))){
       zOM[i, zOM[i,]< OM.min[i] ] <- OM.min[i]
       zOM[i, zOM[i,]> OM.max[i] ] <- OM.max[i]
       zOM[i,] <- (zOM[i,] - OM.min[i]) / (OM.max[i] - OM.min[i])
@@ -156,13 +156,13 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     #first lets get some Z-scores on the projection distance
     zWhiteOut <- t(scale(t(WhiteOut)))
     cellnote=matrix(" ", nrow=nrow(zOM),ncol=ncol(zOM))
-    for(j in 1:nrow(zOM)){
+    for(j in seq_len(nrow(zOM))){
      cellnote[j,  zWhiteOut[j,] > GSEPD$VECTOR_DISTANCE_ZTHRESH_Moderate] <- "." 
      cellnote[j,  zWhiteOut[j,] > GSEPD$VECTOR_DISTANCE_ZTHRESH_Severe ] <- rawToChar(as.raw(149)) #a fat circle bullet character
     }
     
     ColumnLabels <- colnames(zOM);
-    for(j in 1:length(ColumnLabels))
+    for(j in seq_along(ColumnLabels))
       ColumnLabels[j] <- paste(sampleMeta$SHORTNAME[sampleMeta$Sample==ColumnLabels[j]],
                                sampleMeta$Condition[sampleMeta$Sample==ColumnLabels[j]])
     
@@ -172,7 +172,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     ColLabelColors[G2] <- GSEPD$COLORS[3];
     
     #which rows are worth looking at??
-    sr=1:length(GO_SumPs) 
+    sr=seq_along(GO_SumPs) 
     sr=sort(GO_SumPs, decreasing=FALSE, index.return=TRUE)$ix[1:min(GSEPD$MAX_GOs_for_Heatmap,length(cats))]
     #and remove those non-significant
     sr <- sr[ GO_SumPs[sr] <= (GSEPD$LIMIT$GO_PVAL + GSEPD$LIMIT$Seg_P)] ;
@@ -181,7 +181,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
       RowLabelColors <- rep("black",length(sr));
       names(RowLabelColors)<-cats[sr]
       sMdata<-subset(M.data, !duplicated(M.data$category), select=c("category","GOSEQ_DEG_Type"))
-      for(j in 1:length(sr)){
+      for(j in seq_along(sr)){
         cj<-cats[sr[j]];DEGType<-sMdata$GOSEQ_DEG_Type[sMdata$category == cj];
         RowLabelColors[j] <- ifelse(DEGType == "Up",GSEPD$COLORS[3],
                                     ifelse(DEGType == "Down",GSEPD$COLORS[1],

@@ -174,9 +174,9 @@ biomaRt_Lookup <- function(res) {
   #and for those that start withj NR we want to query refseq_ncrna
   gnsNM=gns[grep("NM_",gns)]
   if(length(gnsNM)>0){
-    message(paste("Querying for",length(aa),"attributes from biomaRt on",length(gnsNM)," NM numbers"));
+    message(sprintf("Querying for %d attributes from biomaRt on %d NM numbers", length(aa), length(gnsNM)));
     bmt_NM=getBM(attributes = aa, filters = "refseq_mrna",values=gns[grep("NM_",gns)], mart = ensembl)
-    message(paste("We got back",length(bmt_NM$refseq_mrna),"entries, which will be added to the local database."));
+    message(sprintf("We got back %d entries, which will be added to the local database.", length(bmt_NM$refseq_mrna)));
     if(nrow(bmt_NM)>0) {
     for(i in 1:length(bmt_NM$refseq_mrna)){
       rightrow=which(res$id==bmt_NM$refseq_mrna[i])[1];
@@ -188,10 +188,10 @@ biomaRt_Lookup <- function(res) {
   }
   gnsNR=gns[grep("NR_",gns)]
   if(length(gnsNR)>0){
-    message(paste("Querying for",length(aa),"attributes from biomaRt on",length(gnsNR)," NR numbers"));
+    message(sprintf("Querying for %d attributes from biomaRt on %d NR numbers", length(aa), length(gnsNR)));
     aa[1]="refseq_ncrna";
     bmt_NR=getBM(attributes = aa, filters = "refseq_ncrna",values=gns[grep("NR_",gns)], mart = ensembl)
-    message(paste("We got back",length(bmt_NR$refseq_ncrna),"entries, which will be added to the local database."));
+    message(sprintf("We got back %d entries, which will be added to the local database.", length(bmt_NR$refseq_ncrna)));
     if(nrow(bmt_NR)>0) {
     for(i in 1:length(bmt_NR$refseq_ncrna)){
       rightrow=which(res$id==bmt_NR$refseq_ncrna[i])[1];
@@ -219,7 +219,7 @@ AnnotateTable <- function(G){
   message("dropping rows with raw PVAL>0.990 OR baseMean < 1 OR on excludes list")
   res=subset(res,res$pval <= 0.990 & res$baseMean >= 1 & !(res$id %in% G$EXCLUDES))
   res$id = sub(" +$", "", res$id)
-  message(paste("deseq txid rows remaining:",length(res$id)));
+  message(sprintf("deseq txid rows remaining: %d", length(res$id)));
   if(length(unique(res$id)) < 1){
     warning("AnnotateTable : no rows significant enough to annotate.  Quitting table re-gen.");
     return();

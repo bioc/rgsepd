@@ -67,7 +67,7 @@ ExtractProjection <- function(GSEPD, txids, DRAWING=FALSE, GN=c(1,2), PRINTING=F
     legend("topleft",legend=c(GSEPD$Conditions[1],GSEPD$Conditions[2],"Other"),
            pch=c(1,2,3),col=c(GSEPD$COLORS[1],GSEPD$COLORS[3],1))
   }
-  for(i in 1:ncol(myPoints)){ #across people
+  for(i in seq_len(ncol(myPoints))){ #across people
     scalarProjection <- c((myPoints[,i]-AA) %*% (uVectorBetween))
     scalarProjection <- as.vector(scalarProjection)# new in R 3.5.0
     projected <- scalarProjection * uVectorBetween +AA; 
@@ -95,7 +95,7 @@ ExtractProjection <- function(GSEPD, txids, DRAWING=FALSE, GN=c(1,2), PRINTING=F
   if(DRAWING==TRUE){
     zD <- scale( distance_to_line ) #calculate line styles the same as the white dots on the heatmap
     CF=GSEPD$COLORFUNCTION(100)
-    for(i in 1:ncol(myPoints)){ #across people
+    for(i in seq_len(ncol(myPoints))){ #across people
       scalarProjection <- (myPoints[,i]-AA) %*% (uVectorBetween)
       scalarProjection <- as.vector(scalarProjection)
       projected <- scalarProjection * uVectorBetween + AA; 

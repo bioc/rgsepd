@@ -72,19 +72,6 @@ DisplayName <- function(txid){
 
 
 
-## of course now these tests wont work until after
-# .onLoad has set up the hashes. 
-#so this is the wrong place for tests...
-if(FALSE) {
-  RefSeq_to_EG("NM_153215")
-  EG_to_Name("132228")
-  Name_to_RefSeq("LSMEM2")
-  
-  #test:::
-  stopifnot("BRCA1"==EG_to_Name(RefSeq_to_EG(Name_to_RefSeq("BRCA1"))))
-  stopifnot("CD33"==EG_to_Name(RefSeq_to_EG(Name_to_RefSeq("CD33"))))
-  stopifnot("CD33"==DisplayName(Name_to_RefSeq("CD33")) )
-}
 
 
 build_Annotation_Matrix <- function(nms){
@@ -107,7 +94,7 @@ EnsureCleanIDs <- function(NM){
   hR2H <- .getCache("R2H")
   missingKeys <- NM[!(NM %in% names(hR2H))]
   if(length(missingKeys)>0) {
-    for(j in 1:length(missingKeys))
+    for(j in seq_along(missingKeys))
       hR2H[[missingKeys[j]]] <- missingKeys[j]
     assign("R2H", hR2H, pkg_globals)
   }
@@ -115,7 +102,7 @@ EnsureCleanIDs <- function(NM){
   hR2E <- .getCache("R2E")
   missingKeys <- NM[!(NM %in% names(hR2E))]
   if(length(missingKeys)>0) {
-    for(j in 1:length(missingKeys))
+    for(j in seq_along(missingKeys))
        hR2E[[missingKeys[j]]] <- missingKeys[j]
     assign("R2E", hR2E, pkg_globals)
   }
@@ -125,7 +112,7 @@ EnsureCleanIDs <- function(NM){
 
   missingKeys <- allEG[!(allEG %in% names(hE2H))]
   if(length(missingKeys)>0) {
-    for(j in 1:length(missingKeys))
+    for(j in seq_along(missingKeys))
       hE2H[[missingKeys[j]]] <- missingKeys[j]
     # their assigned HGNC is equal to their EntrezGeneID
     assign("E2H", hE2H, pkg_globals)

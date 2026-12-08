@@ -147,8 +147,9 @@ ProcessDESEQ <- function(G,
 GSEPD_ProcessAll <- function(G){
   X<-as.character(unique(G$sampleMeta$Condition))
   Xn<-length(X)
+  if(Xn<2) stop("need at least two conditions in sampleMeta to pair up")
   message(sprintf("Preparing to run %d conditions as %d pairs",Xn,Xn*(Xn-1)/2))
-  for(i in 1:(Xn-1))
+  for(i in seq_len(Xn-1))
     for(j in (i+1):Xn){
       G<-GSEPD_ChangeConditions(G,c(X[i],X[j]))
       G<-GSEPD_Process(G)

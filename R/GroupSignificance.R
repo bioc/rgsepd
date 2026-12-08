@@ -12,13 +12,13 @@ Homogeneity<-function(A){
     sum(mapply(function(C)
       ifelse(A[K,C]==0, 0, 
              (A[K,C]/N)*log(A[K,C]/sum(A[K,]),2) )
-               ,1:ncol(A)))
-                       ,1:nrow(A)))
+               ,seq_len(ncol(A))))
+                       ,seq_len(nrow(A))))
   
   if(HCK==0) return(1);
   HC <- 0- sum(mapply(function(C){
     sum(A[,C])/N * log( sum(A[,C])/N ,2)
-  },1:ncol(A)))
+  },seq_len(ncol(A))))
   
   return(1-HCK/HC)
 }
@@ -29,11 +29,11 @@ Completeness <- function(A){
     sum(mapply(function(K)
       ifelse(A[K,C]==0,0,
       (A[K,C]/N)*log(A[K,C]/sum(A[,C]),2) )
-               ,1:nrow(A)))
-                       ,1:ncol(A)))
+               ,seq_len(nrow(A))))
+                       ,seq_len(ncol(A))))
   
   if(HCK==0) return(1);
-  HK <- 0- sum(mapply(function(K){ sum(A[K,])/N * log( sum(A[K,])/N ,2)  },1:nrow(A)))
+  HK <- 0- sum(mapply(function(K){ sum(A[K,])/N * log( sum(A[K,])/N ,2)  },seq_len(nrow(A))))
   
   return(1-HCK/HK)
 }

@@ -54,7 +54,7 @@ GSEPD_DEGHeatmap <- function(G){
   rownames(zData)<- DisplayName(rownames(zData))############
   
   ColumnLabels <- colnames(zData)
-  for (j in 1:length(ColumnLabels)) 
+  for (j in seq_along(ColumnLabels)) 
     ColumnLabels[j] <- paste( G$sampleMeta$SHORTNAME[G$sampleMeta$Sample ==  ColumnLabels[j]],
                               G$sampleMeta$Condition[G$sampleMeta$Sample ==  ColumnLabels[j]])
   

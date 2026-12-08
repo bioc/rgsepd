@@ -51,7 +51,7 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
   
   pc.md<-prcomp(sfc)
   
-  lbs=unlist(lapply(1:ncol(sfc),function(i){sampleMeta$SHORTNAME[sampleMeta$Sample==colnames(sfc)[i]]}))
+  lbs=unlist(lapply(seq_len(ncol(sfc)),function(i){sampleMeta$SHORTNAME[sampleMeta$Sample==colnames(sfc)[i]]}))
   dims=c("PC1","PC2")
   outfilename=sprintf("%s/GSEPD.PCA_AG.%s.%s.pdf",GSEPD$Output_Folder,GSEPD$C2T[1],GSEPD$C2T[2])
   Message_Generate(outfilename)
