@@ -8,7 +8,7 @@ pkg_globals <- new.env();
 hash <- function(keys, values){
   ht1 <- new.env(hash=TRUE)
   stopifnot(length(keys) == length(values))
-  for(j in 1:length(keys)){
+  for(j in seq_along(keys)){
     ht1[[keys[j]]] <- values[j]
   }
   ht1

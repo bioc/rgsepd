@@ -21,6 +21,7 @@ test_that("hash() builds an env-backed lookup with plain-list semantics", {
   expect_null(h[["missing"]])
   expect_length(as.list(h), 3)
   expect_error(hash("a", c("1", "2")))  # keys/values length guard
-  # KNOWN DEFECT (Phase 1): empty input crashes in the 1:length loop
-  expect_error(hash(character(0), character(0)), "subassignment")
+  # Phase 1 fix: seq_along makes the empty case legal (was a crash)
+  empty <- hash(character(0), character(0))
+  expect_length(as.list(empty), 0)
 })
