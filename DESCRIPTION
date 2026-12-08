@@ -14,7 +14,8 @@ Description: R/GSEPD is a bioinformatics package for R to help
 Depends: R (>= 4.2.0), DESeq2, goseq (>= 1.28)
 Imports: gplots, biomaRt, org.Hs.eg.db, GO.db, SummarizedExperiment,
         AnnotationDbi
-Suggests: boot, tools, BiocGenerics, knitr, xtable
+Suggests: boot, tools, BiocGenerics, knitr, xtable, testthat
 License: GPL-3
 biocViews: ImmunoOncology, Software, DifferentialExpression, GeneSetEnrichment, RNASeq
 VignetteBuilder: knitr
+Config/testthat/edition: 3
