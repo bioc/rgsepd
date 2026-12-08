@@ -10,7 +10,7 @@ RefSeq_to_EG <- function(nm){
     return(NA)
   #else; do one:
   #hash::values(get("R2E", pkg_globals)[nm])
-  get("R2E", pkg_globals)[[nm]]
+  .getCache("R2E")[[nm]]
 }
 
 EG_to_Name <- function(eg){
@@ -20,7 +20,7 @@ EG_to_Name <- function(eg){
     return(NA)
   #else; do one:
   #hash::values(get("E2H", pkg_globals)[eg])
-  get("E2H", pkg_globals)[[eg]]
+  .getCache("E2H")[[eg]]
 }
 
 Name_to_RefSeq <- function(x){
@@ -30,7 +30,7 @@ Name_to_RefSeq <- function(x){
     return(NA)
   #else; do one:
   #hash::values(get("H2R", pkg_globals)[x])
-  get("H2R", pkg_globals)[[x]]
+  .getCache("H2R")[[x]]
 }
 
 RefSeq_to_Name <- function(x){
@@ -40,7 +40,7 @@ RefSeq_to_Name <- function(x){
     return(NA)
   #else; do one:
   #hash::values(get("H2R", pkg_globals)[x])
-  y = get("R2H", pkg_globals)[[x]]
+  y = .getCache("R2H")[[x]]
   if(length(y)==0)
     return("NA")
   y
@@ -54,7 +54,7 @@ DisplayName <- function(txid){
     return("NA")
   #else; do one:
   #hash::values(get("R2H", pkg_globals)[txid])
-  get("R2H", pkg_globals)[[txid]]
+  .getCache("R2H")[[txid]]
 }
 
 
@@ -95,7 +95,7 @@ build_Annotation_Matrix <- function(nms){
 
 EnsureCleanIDs <- function(NM){
  #make sure all NMs are available in R2E and R2H before it causes a crash
-  hR2H <- get("R2H", pkg_globals)
+  hR2H <- .getCache("R2H")
   missingKeys <- NM[!(NM %in% names(hR2H))]
   if(length(missingKeys)>0) {
     for(j in 1:length(missingKeys))
@@ -103,7 +103,7 @@ EnsureCleanIDs <- function(NM){
     assign("R2H", hR2H, pkg_globals)
   }
   
-  hR2E <- get("R2E", pkg_globals)
+  hR2E <- .getCache("R2E")
   missingKeys <- NM[!(NM %in% names(hR2E))]
   if(length(missingKeys)>0) {
     for(j in 1:length(missingKeys))
@@ -111,7 +111,7 @@ EnsureCleanIDs <- function(NM){
     assign("R2E", hR2E, pkg_globals)
   }
   
-  hE2H <- get("E2H", pkg_globals)
+  hE2H <- .getCache("E2H")
   allEG <- as.character(unlist(as.list(hR2E)) )
 
   missingKeys <- allEG[!(allEG %in% names(hE2H))]

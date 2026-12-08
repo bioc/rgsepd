@@ -15,34 +15,42 @@ hash <- function(keys, values){
 }
 
 
+# find the syntax for some kind of local/global variables here
+# http://stackoverflow.com/questions/12598242/global-variables-in-packages-in-r
+
 .onAttach <- function(libname, pkgname) {
   packageStartupMessage(sprintf("Loading R/GSEPD %s",packageDescription("rgsepd")$Version))
-  packageStartupMessage("Building human gene name caches")
-  
-  #found the syntax for some kind of local/global variables here
-  # http://stackoverflow.com/questions/12598242/global-variables-in-packages-in-r
-  #assign("pkg_globals", new.env(), envir=parent.env(environment()))
+}
 
-
-  
+# The human gene name caches used to be built by .onAttach on every
+# library(rgsepd), which was slow and printed AnnotationDbi select()
+# messages that R CMD check flagged as unsuppressable startup output.
+# They are built lazily on first use instead.
+.buildCaches <- function() {
+  message("rgsepd: building human gene name caches")
   RefSeqs <- grep("^N[MR]_",
                   AnnotationDbi::keys(org.Hs.eg.db,keytype="REFSEQ"),
                   value=TRUE)
-  lookedup <- select(org.Hs.eg.db,keytype="REFSEQ",
+  lookedup <- suppressMessages(select(org.Hs.eg.db,keytype="REFSEQ",
                      keys=RefSeqs, multiVals="first",
-                     columns=c('SYMBOL','ENTREZID'))
+                     columns=c('SYMBOL','ENTREZID')))
   assign("R2H", hash(RefSeqs,lookedup$SYMBOL), pkg_globals)
   assign("R2E", hash(RefSeqs,lookedup$ENTREZID), pkg_globals)
   assign("H2R", hash(lookedup$SYMBOL,RefSeqs), pkg_globals)
   Egs <- AnnotationDbi::keys(org.Hs.eg.db,keytype="ENTREZID")
-  lookedup <- select(org.Hs.eg.db,keytype="ENTREZID",
+  lookedup <- suppressMessages(select(org.Hs.eg.db,keytype="ENTREZID",
                      keys=Egs, multiVals="first",
-                     columns=c('SYMBOL'))
+                     columns=c('SYMBOL')))
   assign("H2E", hash(lookedup$SYMBOL,Egs), pkg_globals)
   assign("E2H", hash(Egs,lookedup$SYMBOL), pkg_globals)
-         
 }
 
+# get one named cache (R2H, R2E, H2R, H2E, E2H), building all on first use
+.getCache <- function(name) {
+  if(!exists(name, envir=pkg_globals, inherits=FALSE))
+    .buildCaches()
+  get(name, envir=pkg_globals)
+}
 
 
 ## function definitions for GSEPD
