@@ -1,3 +1,13 @@
+CHANGES IN VERSION 1.48
+--------------------------
+
+ - DEPRECATION WARNING (planned): the implicit 'OUT/' working-directory
+   output mode is on a deprecation path. A future release will return a
+   GSEPDResult object by default and write files only when the user calls
+   exportGSEPD(result, path). Per Bioconductor depractice guidelines, the
+   OUT behavior remains fully functional for at least one release cycle
+   after this notice before its default changes.
+
 CHANGES IN VERSION 1.27
 --------------------------
 
