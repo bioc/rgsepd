@@ -35,7 +35,7 @@ GSEPD_Process <- function(GSEPD, value = c("config", "result")){
   GSEPD <- GSEPD_CheckCounts(GSEPD)
   if(!file.exists(DESEQ_CountsFile(GSEPD))) {
     if(!GSEPD$QUIET)Message_Generate(DESEQ_CountsFile(GSEPD), TRUE)
-    write.csv( GSEPD$normCounts, DESEQ_CountsFile(GSEPD))
+    GSEPD <- writeGSEPDcsv(GSEPD, "counts", GSEPD$normCounts, DESEQ_CountsFile(GSEPD))
   }else{
     #file already exists
     if(!GSEPD$QUIET)Message_Generate(DESEQ_CountsFile(GSEPD), FALSE)
@@ -46,16 +46,16 @@ GSEPD_Process <- function(GSEPD, value = c("config", "result")){
       if(!file.exists(GSEPD_GO2File(GSEPD))){ #if the GO2 file is not done, make it
         if(!file.exists(DESEQ_AFile(GSEPD))){ #if the A file is not done, make it
           if(!file.exists(DESEQ_RFile(GSEPD))){ #if the RES file is not done, make it
-            ProcessDESEQ(GSEPD)
+            GSEPD <- ProcessDESEQ(GSEPD)
           }
-          AnnotateTable(GSEPD)
+          GSEPD <- AnnotateTable(GSEPD)
           GSEPD_DEGHeatmap(GSEPD) ; #as soon as we made the .Annote file
         }
-        suppressWarnings({ #dont worry about GOSeq's complaints. 
+        GSEPD <- suppressWarnings({ #dont worry about GOSeq's complaints. 
           AnnotateTable.GO(GSEPD)
         })
       }
-      FileMerge(GSEPD)
+      GSEPD <- FileMerge(GSEPD)
     }
     
     tryCatch({ #sometimes the PCA fails...
@@ -66,9 +66,9 @@ GSEPD_Process <- function(GSEPD, value = c("config", "result")){
         warning(e) #but it's no big deal if a picture isn't made.
       })
     
-    GSEPD_ProjectionProcessor(GSEPD) #and do a lot of work.
+    GSEPD <- GSEPD_ProjectionProcessor(GSEPD) #and do a lot of work.
   }
-  MergeResultsTables(GSEPD)
+  GSEPD <- MergeResultsTables(GSEPD)
   GSEPD$result <- GSEPD_Result(GSEPD)   # always available in memory (TF-3)
   if(!GSEPD$QUIET) message("All Done!")
   #finally return
@@ -81,16 +81,15 @@ MergeResultsTables <- function(G){
   if(!G$QUIET)Message_Generate(GSEPD_HMACSV_File(G))
   #we'll produce the filtered file because .Alpha and .Beta already contain everything. 
   # don't really need extra filters for .Beta linearity, just making the shortlist final output
-  GO<-read.csv(GSEPD_GOFile(G),as.is=TRUE,header=TRUE,row.names=1)
-  SEG <- read.csv(GSEPD_Seg_File(G),as.is=TRUE,header=TRUE,row.names=1) #these row names are go terms
+  GO<-readGSEPD(G,"go",GSEPD_GOFile(G),as.is=TRUE,header=TRUE,row.names=1)
+  SEG <- readGSEPD(G,"seg",GSEPD_Seg_File(G),as.is=TRUE,header=TRUE,row.names=1)
   
   Limit_GO  <- ifelse(G$LIMIT$HARD , G$LIMIT$GO_PVAL , max(c(median(GO$over_represented_pvalue) , G$LIMIT$GO_PVAL)) )
   Limit_Seg <- ifelse(G$LIMIT$HARD , G$LIMIT$Seg_P   , max(c(median(SEG$Segregation_PV) , G$LIMIT$Seg_P)))
   
   OM<-merge( subset(GO, GO$over_represented_pvalue <= Limit_GO),
              subset(SEG,SEG$Segregation_PV <= Limit_Seg), by.x="category", by.y="row.names")
-  write.csv(OM,GSEPD_HMACSV_File(G));  
-  
+  writeGSEPDcsv(G,"hma",OM,GSEPD_HMACSV_File(G))   # -> G with table stashed
 }
 
 ProcessDESEQ <- function(G, 
@@ -144,7 +143,8 @@ ProcessDESEQ <- function(G,
   dev.off();
   
   if(!G$QUIET)Message_Generate(DESEQ_RFile(G))
-  write.csv(res,file=DESEQ_RFile(G));
+  G <- writeGSEPDcsv(G,"de",as.data.frame(res),DESEQ_RFile(G));
+  invisible(G)
 }
 
 #run the above, iterated by possible pairings

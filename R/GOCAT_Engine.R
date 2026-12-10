@@ -31,7 +31,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
   pchs[colnames(finalCounts) %in% G2] <- 2
   
   #pull up the merged doc and grab the minor GO term
-  M.data <- read.csv(GSEPD_MFile(GSEPD), as.is=TRUE, header=TRUE,row.names=1) 
+  M.data <- readGSEPD(GSEPD,"merge",GSEPD_MFile(GSEPD), as.is=TRUE, header=TRUE,row.names=1) 
 
   AssembleGOSTAT <- function(GOTERM){
     x=list();
@@ -101,11 +101,11 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     colnames(G1OM)<-colnames(finalCounts)
     colnames(G2OM)<-colnames(finalCounts)
     SIGFIG=3
-    write.csv(signif(OM,SIGFIG), file.path(GSEPD$Output_Folder, paste0("GSEPD.Alpha.", C2T[1],".",C2T[2],".csv")))
-    write.csv(signif(WhiteOut,SIGFIG), file.path(GSEPD$Output_Folder, paste0("GSEPD.Beta.", C2T[1],".",C2T[2],".csv")))
-    write.csv(cbind(Segregation_Val, Segregation_PV), GSEPD_Seg_File(GSEPD))
-    write.csv(signif(G1OM,SIGFIG), GSEPD_HMG1CSV_File(GSEPD))
-    write.csv(signif(G2OM,SIGFIG), GSEPD_HMG2CSV_File(GSEPD))
+    GSEPD <- writeGSEPDcsv(GSEPD,"alpha",OM      , file.path(GSEPD$Output_Folder, paste0("GSEPD.Alpha.", C2T[1],".",C2T[2],".csv")), sigfig=SIGFIG)
+    GSEPD <- writeGSEPDcsv(GSEPD,"beta" ,WhiteOut, file.path(GSEPD$Output_Folder, paste0("GSEPD.Beta.", C2T[1],".",C2T[2],".csv")), sigfig=SIGFIG)
+    GSEPD <- writeGSEPDcsv(GSEPD,"seg"  ,cbind(Segregation_Val, Segregation_PV), GSEPD_Seg_File(GSEPD))
+    GSEPD <- writeGSEPDcsv(GSEPD,"hmg1" ,G1OM, GSEPD_HMG1CSV_File(GSEPD), sigfig=SIGFIG)
+    GSEPD <- writeGSEPDcsv(GSEPD,"hmg2" ,G2OM, GSEPD_HMG2CSV_File(GSEPD), sigfig=SIGFIG)
     
     GOPs <- rep(0,length(cats))
     GONames <- rep("",length(cats))
@@ -239,6 +239,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     warning("GSEPD : Can't make output heatmap images when zero GO-Categories enriched.")
   }
 
+  invisible(GSEPD)  # TF-4: the writer chain threads the config (with stashed tables) through
 }  # end GOCATPROCESSOR for Type1, Type2
 
 

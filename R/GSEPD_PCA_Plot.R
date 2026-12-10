@@ -82,8 +82,8 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
     title(main=paste("PCA over",nrow(sfc),"transcripts"))
   dev.off();
   
-  if(file.exists(DESEQ_RFile(GSEPD))){
-    DE.data<-read.csv(DESEQ_RFile(GSEPD),as.is=TRUE,header=TRUE)
+  if(hasGSEPD(GSEPD,"de",DESEQ_RFile(GSEPD))){
+    DE.data<-readGSEPD(GSEPD,"de",DESEQ_RFile(GSEPD),as.is=TRUE,header=TRUE)
     DE.data <- subset(DE.data, !(DE.data$id %in% GSEPD$EXCLUDES))
     keepRows <- c();
     if(GSEPD$LIMIT$HARD){
@@ -157,8 +157,8 @@ GSEPD_PCA_Spec <- function(GSEPD, GOT, MDATA=NULL, customColors=FALSE){
   ## pick up Mdata
   #pull up the merged doc and grab the minor GO term
   if(missing(MDATA) || is.null(MDATA)) {
-   if(file.exists(GSEPD_MFile(GSEPD)))
-      M.data <- read.csv(GSEPD_MFile(GSEPD), as.is=TRUE, header=TRUE,row.names=1) 
+   if(hasGSEPD(GSEPD,"merge",GSEPD_MFile(GSEPD)))
+      M.data <- readGSEPD(GSEPD,"merge",GSEPD_MFile(GSEPD), as.is=TRUE, header=TRUE,row.names=1) 
     else
       stop("Cannot PCA_Spec the given GO term because the .MERGE file is not found, be sure to run a full GSEPD_Process() first.")
   }

@@ -32,6 +32,13 @@ test_that("GSEPD_Result collects every CSV table of a completed run", {
 })
 
 test_that("exportGSEPD reproduces the CSV set from the object alone", {
+  # TF-4 contract: files are the ROUNDED rendering of the object
+  # (CSV_SIGFIG stats, 3 for the GO2 cross product), the object is full precision.
+  render <- function(df, sf) {
+    num <- vapply(df, is.numeric, logical(1))
+    df[num] <- lapply(df[num], function(v) signif(v, digits = sf))
+    df
+  }
   withr::local_dir(withr::local_tempdir())
   r <- run_to_result()
   out2 <- file.path(tempdir(), "OUTX")
@@ -43,7 +50,8 @@ test_that("exportGSEPD reproduces the CSV set from the object alone", {
     b <- suppressWarnings(read.csv(files2[[nm]], check.names = FALSE))
     expect_equal(names(a), names(b), info = nm)         # headers incl custom ones
     expect_equal(dim(a), dim(b), info = nm)
-    expect_equal(a, b, tolerance = 1e-8, info = nm)     # data equivalence
+    sf <- if (nm %in% c("go2", "alpha", "beta", "hmg1", "hmg2")) 3L else r$G$CSV_SIGFIG
+    expect_equal(a, render(b, sf), tolerance = 1e-8, info = nm)  # same rendering, both sides
   }
 })
 

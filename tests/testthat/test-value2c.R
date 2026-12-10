@@ -19,10 +19,15 @@ test_that("value='result' returns a GSEPDResult with files still present", {
   expect_true(dir.exists("OUT"))  # write_files default untouched
   cfg <- resultConfig(R)
   expect_equal(cfg$C2T, c("adiposex4", "bloodx4"))
-  expect_equal(deTable(R),
-               read.csv("OUT/DESEQ.RES.adiposex4.bloodx4.csv",
-                        row.names = 1, as.is = TRUE),
-               tolerance = 1e-8)
+  # TF-4 contract: the file is the 6-sigfig rendering of the object's truth
+  de_file <- read.csv("OUT/DESEQ.RES.adiposex4.bloodx4.csv",
+                      row.names = 1, as.is = TRUE)
+  de_obj <- deTable(R)
+  expect_equal(names(de_file), names(de_obj))
+  expect_equal(dim(de_file), dim(de_obj))
+  num <- vapply(de_obj, is.numeric, logical(1))
+  de_obj[num] <- lapply(de_obj[num], function(v) signif(v, digits = 6))
+  expect_equal(de_file, de_obj, tolerance = 1e-8)
 })
 
 test_that("post-run functions accept a GSEPDResult in place of the list", {

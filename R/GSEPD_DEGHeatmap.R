@@ -6,7 +6,7 @@ GSEPD_DEGHeatmap <- function(G){
   if(!(G$LIMIT$HARD)) { #if the limit is not hard, move it around
     #refilter from full dataset:
     infile=DESEQ_AFile(G)  
-    data=read.csv(infile,as.is=TRUE,header=TRUE)
+    data=readGSEPD(G,"annote",infile,as.is=TRUE,header=TRUE)
     data=subset(data,!duplicated(data$ENTREZ))
     sdata=subset(data, data$ENTREZ != "NA" & data$baseMean >= G$LIMIT$baseMean)
     DEG=ifelse(sdata$PADJ <= G$LIMIT$PADJ & abs(sdata$LOG2.X.Y.) >= G$LIMIT$LFC , 1,0)
@@ -27,7 +27,7 @@ GSEPD_DEGHeatmap <- function(G){
   } else { #else limit is hard: use the pre-generated Annote_Filter file 
     infile=DESEQ_AFFile(G)
     #it's already subsetted:
-    sdata=read.csv(infile,as.is=TRUE,header=TRUE)
+    sdata=readGSEPD(G,"annote_filter",infile,as.is=TRUE,header=TRUE)
     #and everything is DEG, by definition:
     DEG= rep(1,nrow(sdata)) 
   }
