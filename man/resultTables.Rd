@@ -28,3 +28,11 @@ projections(x)
   and segregation p-values), the originating config, or the version stamp.
 }
 \description{Read-only access to the parts of a GSEPDResult.}
+
+\examples{
+res <- new("GSEPDResult", config = list(C2T = c("ax2","bx2"),
+                                        Conditions = c("a","b")),
+           tables = list(de = data.frame(id = "NM_1", padj = 0.05)),
+           created = Sys.time(), versions = list(rgsepd = "1.47.0"))
+names(resultTables(res)); deTable(res)
+}

@@ -19,4 +19,21 @@
     \item{\code{versions}}{named character list of package versions}
   }
 }
+\value{
+An S4 object; construct it with \code{\link{GSEPD_Result}} from a
+completed run, or directly via \code{new("GSEPDResult", ...)}.
+}
+\examples{
+# small offline stand-in (a real run produces many more tables):
+res <- new("GSEPDResult",
+           config   = list(Conditions = c("a", "b"), C2T = c("ax2", "bx2"),
+                           Output_Folder = tempdir()),
+           tables   = list(de = data.frame(id = "NM_1", log2FoldChange = 1,
+                                           pval = 0.01, padj = 0.05)),
+           created  = Sys.time(),
+           versions = list(rgsepd = "1.47.0"))
+resultTables(res)
+deTable(res)
+}
+
 \seealso{\code{\link{GSEPD_Result}}, \code{\link{resultTables}}}

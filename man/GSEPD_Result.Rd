@@ -20,3 +20,9 @@ GSEPD_ResultFiles(G, folder = G$Output_Folder)
   conditions were set and a run completed.
 }
 \seealso{\code{\link{GSEPDResult}}}
+
+\examples{
+G <- list(Conditions = c("a", "b"), C2T = c("ax2", "bx2"),
+          Output_Folder = tempdir())
+GSEPD_ResultFiles(G)          # canonical inventory of run filenames
+}

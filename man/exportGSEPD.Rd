@@ -16,3 +16,11 @@ exportGSEPD(result, dir)
   implicit \code{OUT/} behavior, which is on a deprecation path.
 }
 \seealso{\code{\link{GSEPD_Result}}, \code{\link{saveGSEPD}}}
+
+\examples{
+res <- new("GSEPDResult", config = list(C2T = c("ax2","bx2"),
+                                        Conditions = c("a","b")),
+           tables = list(de = data.frame(id = "NM_1", padj = 0.05)),
+           created = Sys.time(), versions = list(rgsepd = "1.47.0"))
+exportGSEPD(res, file.path(tempdir(), "run-out"))
+}
