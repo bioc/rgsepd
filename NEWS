@@ -35,6 +35,10 @@ CHANGES IN VERSION 1.48
    "cannot open the connection". It now warns, skips the GSEPD.HMA
    merge, and returns the differential expression tables.
 
+ - AI Disclosure: new work is assisted by LLM, Qwen3.8 offline local 
+   open-weight with Opencode and Turnstone and Strata. Human reviewed 
+   and guided, but heavily bot authored tests and code refactoring.
+
 CHANGES IN VERSION 1.27
 --------------------------
 
