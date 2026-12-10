@@ -4,6 +4,8 @@
 .Ruserdata
 .DS_Store
 OUT/
+*.tar.gz
+rgsepd.Rcheck/
 rgsepd-BIOCGIT.Rproj
 vignettes/figure/GSEPD_Heatmap_-_PCA-1.pdf
 vignettes/rgsepd.bbl

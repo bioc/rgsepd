@@ -22,18 +22,13 @@ an object of class DESeqDataSet
 DESeq2 }
 
 \examples{
-  data("IlluminaBodymap")
-  data("IlluminaBodymapMeta")
-  set.seed(1000) #fixed randomness
-  isoform_ids <- Name_to_RefSeq(c("HIF1A","EGFR","MYH7","CD33","BRCA2"))
-  rows_of_interest <- unique( c( isoform_ids ,
-                                 sample(rownames(IlluminaBodymap),
-                                        size=2000,replace=FALSE)))
-  G <- GSEPD_INIT(Output_Folder="OUT",
-                finalCounts=round(IlluminaBodymap[rows_of_interest , ]),
-                sampleMeta=IlluminaBodymapMeta,
+  data(BodymapMicro)
+  data(BodymapMicroMeta)
+  G <- GSEPD_INIT(Output_Folder=file.path(tempdir(), "GSEPD_Example"),
+                finalCounts=as.matrix(BodymapMicro),
+                sampleMeta=BodymapMicroMeta,
                 COLORS=c("green","black","red"))    
-  G <- GSEPD_ChangeConditions( G, c("A","B")) #set testing groups first!           
+  G <- GSEPD_ChangeConditions( G, c("adipose","blood")) #set testing groups first!           
   dds <- GSEPD_Export_DESeq(G)
   print(dds)
 }

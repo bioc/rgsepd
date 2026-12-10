@@ -2,7 +2,7 @@ Package: rgsepd
 Type: Package
 Title: Gene Set Enrichment / Projection Displays
 Version: 1.47.0
-Date: 2022-03-22
+Date: 2026-12-10
 Authors@R: person(given = "Karl", family = "Stamm",
                   email = "karl.stamm@gmail.com", role = c("aut", "cre"))
 Description: R/GSEPD is a bioinformatics package for R to help
@@ -14,7 +14,7 @@ Description: R/GSEPD is a bioinformatics package for R to help
 Depends: R (>= 4.2.0), DESeq2, goseq (>= 1.28)
 Imports: gplots, biomaRt, org.Hs.eg.db, GO.db, SummarizedExperiment,
         AnnotationDbi, BiocGenerics, methods
-Suggests: boot, tools, knitr, xtable, testthat, withr
+Suggests: boot, tools, knitr, xtable, testthat, withr, HSMMSingleCell
 License: GPL-3
 biocViews: ImmunoOncology, Software, DifferentialExpression, GeneSetEnrichment, RNASeq
 VignetteBuilder: knitr

@@ -82,6 +82,12 @@ MergeResultsTables <- function(G){
   #we'll produce the filtered file because .Alpha and .Beta already contain everything. 
   # don't really need extra filters for .Beta linearity, just making the shortlist final output
   GO<-readGSEPD(G,"go",GSEPD_GOFile(G),as.is=TRUE,header=TRUE,row.names=1)
+  if(!hasGSEPD(G,"seg",GSEPD_Seg_File(G))){
+    # no GO category passed the enrichment limits, so GOCAT made no projections:
+    # there is nothing to merge. Report it and stop here, keeping the DE tables.
+    warning("No enriched GO category (see GOSEQ tables and G$LIMIT$GO_PVAL / G$MinGenesInSet): skipping GSEPD.HMA.")
+    return(G)
+  }
   SEG <- readGSEPD(G,"seg",GSEPD_Seg_File(G),as.is=TRUE,header=TRUE,row.names=1)
   
   Limit_GO  <- ifelse(G$LIMIT$HARD , G$LIMIT$GO_PVAL , max(c(median(GO$over_represented_pvalue) , G$LIMIT$GO_PVAL)) )

@@ -27,15 +27,12 @@ DESeqDataSet = NULL, renormalize = TRUE, vstBlind=TRUE,
 \value{Returns the GSEPD named list master object, to be used in subsequent function calls.}
 
 \examples{
-  data("IlluminaBodymap")
-  data("IlluminaBodymapMeta")
-  isoform_ids <- Name_to_RefSeq(c("HIF1A","EGFR","MYH7","CD33","BRCA2"))
-  rows_of_interest <- unique( c( isoform_ids ,
-                                 sample(rownames(IlluminaBodymap),
-                                        size=2000,replace=FALSE)))
-  G <- GSEPD_INIT(Output_Folder="OUT",
-                finalCounts=round(IlluminaBodymap[rows_of_interest , ]),
-                sampleMeta=IlluminaBodymapMeta,
+  data(BodymapMicro)
+  data(BodymapMicroMeta)
+  # files go in a folder you name, not in the working directory
+  G <- GSEPD_INIT(Output_Folder=file.path(tempdir(), "GSEPD_Example"),
+                finalCounts=as.matrix(BodymapMicro),
+                sampleMeta=BodymapMicroMeta,
                 COLORS=c("green","black","red"))   
   #now ready to run:
   # G<-GSEPD_ProcessAll(G);

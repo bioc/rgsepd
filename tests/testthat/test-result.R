@@ -55,6 +55,18 @@ test_that("exportGSEPD reproduces the CSV set from the object alone", {
   }
 })
 
+test_that("post-run accessors answer from the object with no files in place", {
+  # the shipped BodymapMicroResult pattern: examples hand the object to
+  # display/pull functions in a folder that never saw the run.
+  withr::local_dir(withr::local_tempdir())
+  r <- run_to_result()
+  G2 <- GSEPD_ChangeOutput(resultConfig(r$result), withr::local_tempdir())
+  deg <- GSEPD_PullDEG(G2, PTHRESH = 0.025)
+  expect_gt(length(deg), 0)
+  expect_identical(deg, GSEPD_PullDEG(r$G, PTHRESH = 0.025))
+  expect_false(any(grepl("DESEQ.RES", list.files(G2$Output_Folder), fixed = TRUE)))
+})
+
 test_that("saveGSEPD/loadGSEPD round-trips the object", {
   withr::local_dir(withr::local_tempdir())
   r <- run_to_result()

@@ -38,25 +38,15 @@ Returns a list object with four values for each sample.
 
 \examples{
 
-  data("IlluminaBodymap")
-  data("IlluminaBodymapMeta")
-  set.seed(1000) #fixed randomness
-  x <- Name_to_RefSeq(c("HIF1A","EGFR","MYH7","CD33","BRCA2"))
-  isoform_ids = intersect(x, rownames(IlluminaBodymap))
-  rows_of_interest <- unique( c( isoform_ids ,
-                                 sample(rownames(IlluminaBodymap),
-                                        size=2000,replace=FALSE)))
-  G <- GSEPD_INIT(Output_Folder="OUT",
-                finalCounts=round(IlluminaBodymap[rows_of_interest , ]),
-                sampleMeta=IlluminaBodymapMeta,
-                COLORS=c("green","black","red"))
-                
-  G <- GSEPD_ChangeConditions( G, c("A","B")) #set testing groups first!    
-  G <- GSEPD_Process( G ) #have to have processed results to plot them
+  data(BodymapMicroResult)  # a small completed run: BodymapMicro, adipose vs blood
+  # figures go where you ask for them; the run's tables come from the object
+  G <- GSEPD_ChangeOutput(resultConfig(BodymapMicroResult),
+                          file.path(tempdir(), "GSEPD_Example"))
+  genes <- head(rownames(deTable(BodymapMicroResult)), 5)  # genes that came out significant
    
-   # looking at genes 2 and 3 will show us a view in dimensions "EGFR" and "MYH7"
+   # looking at genes 2 and 3 will show us a view in the dimensions of those two genes
    # and an axis through five dimensional space.
-  ExtractProjection(GSEPD=G, txids=isoform_ids, 
+  ExtractProjection(GSEPD=G, txids=genes, 
     DRAWING=TRUE, PRINTING=TRUE, GN=c(2,3))
   
 }

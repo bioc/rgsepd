@@ -43,9 +43,10 @@ GSEPD_PullDEG <- function(GSEPD, PTHRESH){
   GSEPD <- .as_config(GSEPD)   # 2c: accepts GSEPDResult too
 
   INF<-DESEQ_RFile(GSEPD)
-  if(file.exists(INF)){
-    DE.data<-read.csv(INF,as.is=TRUE,header=TRUE)
-    return( unique(subset(DE.data, DE.data$padj<=PTHRESH)$id ))
+  if(hasGSEPD(GSEPD,"de",INF)){
+    DE.data<-readGSEPD(GSEPD,"de",INF,as.is=TRUE,header=TRUE)
+    ids <- if("id" %in% names(DE.data)) DE.data$id else rownames(DE.data)
+    return( unique(ids[DE.data$padj<=PTHRESH]) )
   }else{
     om<-sprintf("Failure accessing %s to get the gene list for you.", INF)
     stop(om)

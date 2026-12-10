@@ -19,6 +19,22 @@ CHANGES IN VERSION 1.48
    directly; post-run functions accept the object in place of the config
    list. The default (value = "config") is unchanged in this cycle.
 
+ - NEW: small example datasets BodymapMicro, BodymapMicroMeta and
+   BodymapMicroResult (a completed GSEPDResult on that data). The manual
+   examples now use them and write their figures into tempdir(), so
+   checking no longer leaves OUT/, Output2/ and Output-Low/ folders
+   behind and the examples run fast. The IlluminaBodymap data is
+   unchanged and still documented.
+
+ - NEW: the single-cell HSMM walk-through moved to a proper demo/
+   directory: run it with demo(GSEPD_HSMM). It needs the
+   HSMMSingleCell package and says so when that package is absent.
+
+ - BUGFIX: a run in which no GO category passes the enrichment limits
+   (small gene lists) stopped the pipeline in MergeResultsTables with
+   "cannot open the connection". It now warns, skips the GSEPD.HMA
+   merge, and returns the differential expression tables.
+
 CHANGES IN VERSION 1.27
 --------------------------
 
@@ -98,8 +114,9 @@ BUG FIXES
 
 CHANGES IN VERSION 1.3.3
 --------------------------
-Rebuilt for R 3.2.2
 BUG FIXES
+
+     o Rebuilt for R 3.2.2.
 
      o Biomart.org went down for "ensembl" late 2015. now we ask "www.ensembl.org" directly for their mart. Resolves some warnings, and fixes ID collection.
 

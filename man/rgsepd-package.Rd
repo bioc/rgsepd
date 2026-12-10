@@ -34,18 +34,13 @@ See the Vignette for usage walkthrough and results summaries.
 
 }
 \examples{
-  data("IlluminaBodymap")
-  data("IlluminaBodymapMeta")
-  set.seed(1000) #fixed randomness
-  isoform_ids <- Name_to_RefSeq(c("HIF1A","EGFR","MYH7","CD33","BRCA2"))
-  rows_of_interest <- unique( c( isoform_ids ,
-                                 sample(rownames(IlluminaBodymap),
-                                        size=2000,replace=FALSE)))
-  G <- GSEPD_INIT(Output_Folder="OUT",
-                finalCounts=round(IlluminaBodymap[rows_of_interest , ]),
-                sampleMeta=IlluminaBodymapMeta,
+  data(BodymapMicro)
+  data(BodymapMicroMeta)
+  G <- GSEPD_INIT(Output_Folder=file.path(tempdir(), "GSEPD_Example"),
+                finalCounts=as.matrix(BodymapMicro),
+                sampleMeta=BodymapMicroMeta,
                 COLORS=c("green","black","red"))     
-  G <- GSEPD_ChangeConditions( G, c("A","B"))
- # G <- GSEPD_Process( G ) #would run DESeq2 and GOSeq and GSEPD comparing conditions A and B
+  G <- GSEPD_ChangeConditions( G, c("adipose","blood"))
+ # G <- GSEPD_Process( G ) #would run DESeq2 and GOSeq and GSEPD comparing the two groups
  
 }

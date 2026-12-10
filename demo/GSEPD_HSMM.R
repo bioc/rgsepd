@@ -1,19 +1,14 @@
+# rgsepd demonstration on an existing Bioconductor dataset: the human
+# skeletal muscle myoblast (HSMM) single-cell time course.
+# Run it with:  demo(GSEPD_HSMM)
+# Needs the Suggested package HSMMSingleCell (its data come via ExperimentHub).
 
-# demonstration using existing dataset.
+if (!requireNamespace("HSMMSingleCell", quietly = TRUE)) {
+  message("This demonstration needs the HSMMSingleCell package: ",
+          "BiocManager::install(\"HSMMSingleCell\")")
+} else {
 
-if(FALSE){
-  BiocManager::install("HSMMSingleCell")
-  
-  ??HSMMSingleCell
-  
-  ?HSMMSingleCell
-  
-  install.packages("monocle")
-  BiocManager::install("monocle")
-}
 library(HSMMSingleCell)
-
-library(monocle)
 
 library(rgsepd)
 library(AnnotationDbi)
@@ -86,10 +81,11 @@ fc = fc[,i]
 SM = SM[i,]
 }
 
-G <- GSEPD_INIT(Output_Folder="OUT",
+G <- GSEPD_INIT(Output_Folder = file.path(tempdir(), "GSEPD_HSMM"),
                 finalCounts=round(fc*1000),
                 sampleMeta=SM,
                 COLORS=c("green","black","red"))
+message("Demonstration output will be written to ", file.path(tempdir(), "GSEPD_HSMM"))
 
 #loosen statistics to ensure this example gets some gene sets 'enriched'
 #G$LIMIT$LFC=0.1;
@@ -103,6 +99,8 @@ G$LIMIT$goseq_padj_method <- "none"
 
 G <- GSEPD_ChangeConditions( G, c("H24","H48")) #set testing groups first!    
 G <- GSEPD_Process( G ) #have to have processed results to plot them
+
+} # end of the requireNamespace("HSMMSingleCell") branch
 
 
 
