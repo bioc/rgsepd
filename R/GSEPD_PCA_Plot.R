@@ -53,7 +53,7 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
   
   lbs=unlist(lapply(seq_len(ncol(sfc)),function(i){sampleMeta$SHORTNAME[sampleMeta$Sample==colnames(sfc)[i]]}))
   dims=c("PC1","PC2")
-  outfilename=sprintf("%s/GSEPD.PCA_AG.%s.%s.pdf",GSEPD$Output_Folder,GSEPD$C2T[1],GSEPD$C2T[2])
+  outfilename=file.path(GSEPD$Output_Folder, sprintf("GSEPD.PCA_AG.%s.%s.pdf",GSEPD$C2T[1],GSEPD$C2T[2]))
   Message_Generate(outfilename)
   pdf(outfilename,width=6,height=6)
     plot(pc.md$rotation[,dims], xlab="", ylab="", col=cols, pch=pchs)
@@ -111,7 +111,7 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
     }
 
     pc.md<-prcomp(sfc)
-    outfilename=sprintf("%s/GSEPD.PCA_DEG.%s.%s.pdf",GSEPD$Output_Folder,GSEPD$C2T[1],GSEPD$C2T[2])
+    outfilename=file.path(GSEPD$Output_Folder, sprintf("GSEPD.PCA_DEG.%s.%s.pdf",GSEPD$C2T[1],GSEPD$C2T[2]))
     Message_Generate(outfilename)
     pdf(outfilename,width=6,height=6)
       plot(pc.md$rotation[,dims], xlab="", ylab="", col=cols, pch=pchs)

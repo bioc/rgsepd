@@ -22,12 +22,12 @@ GSEPD_ResultFiles <- function(G, folder = G$Output_Folder) {
   if(is.null(G$C2T) || is.null(G$Conditions))
     stop("GSEPD_Result needs a run that has passed GSEPD_ChangeConditions")
   c1 <- G$C2T[1]; c2 <- G$C2T[2]
-  gg <- function(prefix, ext="csv") paste0(folder, "/", prefix, c1, ".", c2, ".", ext)
+  gg <- function(prefix, ext="csv") file.path(folder, paste0(prefix, c1, ".", c2, ".", ext))
   list(
     counts        = gg("DESEQ.counts."),
     de            = gg("DESEQ.RES."),
-    annote        = paste0(folder, "/DESEQ.RES.", c1, ".", c2, ".Annote.csv"),
-    annote_filter = paste0(folder, "/DESEQ.RES.", c1, ".", c2, ".Annote_Filter.csv"),
+    annote        = file.path(folder, paste0("DESEQ.RES.", c1, ".", c2, ".Annote.csv")),
+    annote_filter = file.path(folder, paste0("DESEQ.RES.", c1, ".", c2, ".Annote_Filter.csv")),
     go            = gg("GOSEQ.RES.", "GO.csv"),
     go_up         = gg("GOSEQ.RES.", "GO-UP.csv"),
     go_down       = gg("GOSEQ.RES.", "GO-DOWN.csv"),

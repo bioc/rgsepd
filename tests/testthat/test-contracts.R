@@ -26,7 +26,7 @@ test_that("GSEPD_INIT config defaults are the documented ones", {
   withr::local_dir(withr::local_tempdir())
   d <- setup_micro()
   G <- GSEPD_INIT(finalCounts = as.matrix(d$m), sampleMeta = d$sm)
-  expect_equal(G$Output_Folder, "OUT")
+  expect_equal(G$Output_Folder, normalizePath("OUT", winslash = "/"))
   expect_true(dir.exists(G$Output_Folder))
   expect_true(dir.exists(G$Output_SCGO))
   expect_equal(G$MinGenesInSet, 2)
@@ -88,8 +88,8 @@ test_that("GSEPD_ChangeOutput relocates folders", {
   G <- GSEPD_INIT(finalCounts = as.matrix(d$m), sampleMeta = d$sm)
   expect_error(GSEPD_ChangeOutput(G, c("a", "b")), "one output folder")
   G <- GSEPD_ChangeOutput(G, "OUT2")
-  expect_equal(G$Output_Folder, "OUT2")
-  expect_equal(G$Output_SCGO, "OUT2/SCGO")
+  expect_equal(G$Output_Folder, normalizePath("OUT2", winslash = "/"))
+  expect_equal(G$Output_SCGO, file.path(normalizePath("OUT2", winslash = "/"), "SCGO"))
   expect_true(dir.exists("OUT2/SCGO"))
 })
 
@@ -99,4 +99,19 @@ test_that("GSEPD_PullDEG fails informatively before any run", {
   G <- GSEPD_INIT(finalCounts = as.matrix(d$m), sampleMeta = d$sm)
   G <- GSEPD_ChangeConditions(G, c("adipose", "blood"))
   expect_error(GSEPD_PullDEG(G, 0.05), "Failure accessing")
+})
+
+test_that("Output_Folder input is canonicalized, not assumed slash-clean", {
+  withr::local_dir(withr::local_tempdir())
+  d <- setup_micro()
+  # redundant relative segments must land on the same canonical folder
+  G1 <- GSEPD_INIT(Output_Folder = "./sub/OUT", finalCounts = as.matrix(d$m),
+                   sampleMeta = d$sm)
+  expect_equal(basename(G1$Output_Folder), "OUT")
+  expect_false(grepl("//|\\\\", G1$Output_Folder))  # no doubled separators
+  # and a second INIT on the same path stays canonical + writable
+  G2 <- GSEPD_INIT(Output_Folder = G1$Output_Folder, finalCounts = as.matrix(d$m),
+                   sampleMeta = d$sm)
+  expect_equal(G2$Output_Folder, G1$Output_Folder)
+  expect_true(dir.exists(G2$Output_SCGO))
 })

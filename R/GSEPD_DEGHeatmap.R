@@ -32,7 +32,7 @@ GSEPD_DEGHeatmap <- function(G){
     
   ROI=sdata$REFSEQ[DEG==1]
   
-  plotFile=sprintf("%s/HM.%s.%s.%d.pdf",G$Output_Folder, G$C2T[1],G$C2T[2],sum(DEG))
+  plotFile=file.path(G$Output_Folder, sprintf("HM.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
   Message_Generate(plotFile) #let the user know how we're busy
   if(length(ROI)<2){
     warning("Can't make heatmaps of less than 2 rows. Check your DESEQ result Annote_Filter file.")
@@ -71,7 +71,7 @@ GSEPD_DEGHeatmap <- function(G){
             ColSideColors=ColLabelColors, col=G$COLORFUNCTION)
   dev.off()
   
-  plotFile=sprintf("%s/HM-.%s.%s.%d.pdf",G$Output_Folder, G$C2T[1],G$C2T[2],sum(DEG))
+  plotFile=file.path(G$Output_Folder, sprintf("HM-.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
   #and a small one:
   pdf(plotFile,width=max(c(4,ncol(fc)*0.22))+1,height=max(c(2,sum(DEG)*0.1))+2)
   heatmap.2(zData,  labRow="", key=FALSE,  margins=c(10,10),
@@ -81,7 +81,7 @@ GSEPD_DEGHeatmap <- function(G){
   
   COI <- (ColLabelColors != G$COLORS[2])
   
-  plotFile <- sprintf("%s/HMS.%s.%s.%d.pdf",G$Output_Folder, G$C2T[1],G$C2T[2],sum(DEG))
+  plotFile <- file.path(G$Output_Folder, sprintf("HMS.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
   pdf(plotFile,width=max(c(4,sum(COI)*0.30))+1,height=max(c(2,sum(DEG)*0.2))+2)
   heatmap.2(zData[,COI],  
             scale="none", trace="none", dendrogram="both", margins=c(10,10),
@@ -89,7 +89,7 @@ GSEPD_DEGHeatmap <- function(G){
             ColSideColors=ColLabelColors[COI], col=G$COLORFUNCTION)
   dev.off()
   
-  plotFile=sprintf("%s/HMS-.%s.%s.%d.pdf",G$Output_Folder, G$C2T[1],G$C2T[2],sum(DEG))
+  plotFile=file.path(G$Output_Folder, sprintf("HMS-.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
   pdf(plotFile,width=max(c(4,sum(COI)*0.22))+1,height=max(c(2,sum(DEG)*0.1))+2)
   heatmap.2(zData[,COI],  labRow="", key=FALSE,  margins=c(10,10),
             scale="none", trace="none",dendrogram="none",labCol=ColumnLabels[COI],

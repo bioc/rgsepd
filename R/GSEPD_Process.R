@@ -134,7 +134,7 @@ ProcessDESEQ <- function(G,
     res$baseMeanB <- G$normCounts[,Columns.B] # mean of one element
   }
 
-  outfilename=paste(G$Output_Folder,"/DESEQ.Volcano.",G$C2T[1],".",G$C2T[2],".png",sep="")
+  outfilename=file.path(G$Output_Folder, paste0("DESEQ.Volcano.",G$C2T[1],".",G$C2T[2],".png"))
   if(!G$QUIET)Message_Generate(outfilename)
   png(filename=outfilename); # volcano with 30K points was too slow as PDF
   plotDE( res )

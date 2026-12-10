@@ -25,11 +25,10 @@ GSEPD_ChangeConditions <- function(GSEPD, newConditions){
 GSEPD_ChangeOutput <- function(GSEPD, newFolder){
   if(length(newFolder)==1){
     
-    GSEPD$Output_Folder <- newFolder
-    
-    if(!(file.exists(GSEPD$Output_Folder)))
-      dir.create(GSEPD$Output_Folder)
-    GSEPD$Output_SCGO <- paste(GSEPD$Output_Folder,"/SCGO",sep="")
+    if(!(file.exists(newFolder)))
+      dir.create(newFolder, recursive = TRUE)
+    GSEPD$Output_Folder <- normalizePath(newFolder, winslash = "/")
+    GSEPD$Output_SCGO <- file.path(GSEPD$Output_Folder, "SCGO")
     
     if(!(file.exists(GSEPD$Output_SCGO)))
       dir.create(GSEPD$Output_SCGO)

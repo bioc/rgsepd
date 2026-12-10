@@ -49,7 +49,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
   cats = setdiff(cats, names(tcats)[tcats<GSEPD$MinGenesInSet | tcats>GSEPD$MaxGenesInSet]  ) 
 
   if(length(cats)>1) {
-    outfile=paste(GSEPD$Output_Folder, "/SCA.GSEPD.",C2T[1],".",C2T[2],".pdf",sep="")
+    outfile=file.path(GSEPD$Output_Folder, paste0("SCA.GSEPD.",C2T[1],".",C2T[2],".pdf"))
     Message_Generate(outfile)
     pdf(outfile)
     for(i in seq(1,length(cats)-1,2)){
@@ -101,8 +101,8 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     colnames(G1OM)<-colnames(finalCounts)
     colnames(G2OM)<-colnames(finalCounts)
     SIGFIG=3
-    write.csv(signif(OM,SIGFIG), paste(GSEPD$Output_Folder, "/GSEPD.Alpha.", C2T[1],".",C2T[2],".csv",sep=""))
-    write.csv(signif(WhiteOut,SIGFIG), paste(GSEPD$Output_Folder, "/GSEPD.Beta.", C2T[1],".",C2T[2],".csv",sep=""))
+    write.csv(signif(OM,SIGFIG), file.path(GSEPD$Output_Folder, paste0("GSEPD.Alpha.", C2T[1],".",C2T[2],".csv")))
+    write.csv(signif(WhiteOut,SIGFIG), file.path(GSEPD$Output_Folder, paste0("GSEPD.Beta.", C2T[1],".",C2T[2],".csv")))
     write.csv(cbind(Segregation_Val, Segregation_PV), GSEPD_Seg_File(GSEPD))
     write.csv(signif(G1OM,SIGFIG), GSEPD_HMG1CSV_File(GSEPD))
     write.csv(signif(G2OM,SIGFIG), GSEPD_HMG2CSV_File(GSEPD))
@@ -120,7 +120,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
         if(deg_ngenes >= 2 && deg_ngenes <= 10){# only on those sets with a decent number of genes
           GSEPD_Pairs_Plot(GSEPD, M.data$REFSEQ[roi], GONames[i], GOPs[i], Segregation_PV[i])
         }
-        pdf(paste(GSEPD$Output_SCGO,"/Scatter.",C2T[1],".",C2T[2],".GO",substring(cats[i],4),".pdf",sep=""))
+        pdf(file.path(GSEPD$Output_SCGO, paste0("Scatter.",C2T[1],".",C2T[2],".GO",substring(cats[i],4),".pdf")))
           GSEPD_PCA_Spec(GSEPD=GSEPD,GOT=cats[i],MDATA=M.data)
           title(sub=sprintf("%d Genes / %d Samples / GOSeq p=%f / segregation p=%f",deg_ngenes, ncol(finalCounts), GOPs[i], Segregation_PV[i]))
         dev.off()
@@ -223,7 +223,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
       thisDEG=subset(M.data, M.data$category==cats[j])
       if( nrow(thisDEG) >= GSEPD$MinGenesInSet ) { 
 #thought this would be taken care of above, but the GO term whitelist could create entries with invalid gene counts.
-        pdf(paste(GSEPD$Output_SCGO,"/GSEPD.", C2T[1],".",C2T[2],".GO",substring(cats[j],4),".pdf",sep=""))
+        pdf(file.path(GSEPD$Output_SCGO, paste0("GSEPD.", C2T[1],".",C2T[2],".GO",substring(cats[j],4),".pdf")))
         nGenes=length(unique(thisDEG$REFSEQ))
         if(nGenes>1){
           for(i in seq(1,nGenes-1,2))
