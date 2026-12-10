@@ -1,0 +1,7 @@
+# Normalize line endings repo-wide; R tooling prefers LF.
+* text=auto eol=lf
+*.gz binary
+*.pdf binary
+*.png binary
+*.Rdata binary
+*.rds binary
