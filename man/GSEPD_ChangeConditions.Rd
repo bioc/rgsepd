@@ -18,22 +18,17 @@ GSEPD_ChangeConditions(GSEPD, newConditions)
 }
 
 \examples{
-  data("IlluminaBodymap")
-  data("IlluminaBodymapMeta")
-  set.seed(1000) #fixed randomness
-  isoform_ids <- Name_to_RefSeq(c("HIF1A","EGFR","MYH7","CD33","BRCA2"))
-  rows_of_interest <- unique( c( isoform_ids ,
-                                 sample(rownames(IlluminaBodymap),
-                                        size=2000,replace=FALSE)))
-  G <- GSEPD_INIT(Output_Folder="OUT",
-                finalCounts=round(IlluminaBodymap[rows_of_interest , ]),
-                sampleMeta=IlluminaBodymapMeta,
+  data(BodymapMicro)
+  data(BodymapMicroMeta)
+  G <- GSEPD_INIT(Output_Folder=file.path(tempdir(), "GSEPD_Example"),
+                finalCounts=as.matrix(BodymapMicro),
+                sampleMeta=BodymapMicroMeta,
                 COLORS=c("green","black","red"))
-        ConditionsToTest <- c("A","B")
+        ConditionsToTest <- c("adipose","blood")
   G <- GSEPD_ChangeConditions( G, ConditionsToTest  )
-  #G <- GSEPD_Process( G ) #would test samples A vs samples B
-  G <- GSEPD_ChangeConditions( G, c("A","C"))
-  #G <- GSEPD_Process( G ) #would test samples A vs samples C
+  #G <- GSEPD_Process( G ) #would test the adipose samples against the blood samples
+  #add more rows to sampleMeta$Condition to test other pairs, e.g.:
+  #G <- GSEPD_ChangeConditions( G, c("adipose","liver"))
 }
 
 \seealso{ GSEPD_Example }

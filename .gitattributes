@@ -4,4 +4,7 @@
 *.pdf binary
 *.png binary
 *.Rdata binary
+*.rda binary
 *.rds binary
+*.rdb binary
+*.rdx binary

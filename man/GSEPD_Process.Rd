@@ -19,19 +19,23 @@ Runs the pipeline. If any files are already present matching the generated filen
 Returns the GSEPD object post-processed, for use in further plotting functions. Optional.
 }
 \examples{
-  data("IlluminaBodymap")
-  data("IlluminaBodymapMeta")
-  set.seed(1000) #fixed randomness
-  isoform_ids <- Name_to_RefSeq(c("HIF1A","EGFR","MYH7","CD33","BRCA2"))
-  rows_of_interest <- unique( c( isoform_ids ,
-                                 sample(rownames(IlluminaBodymap),
-                                        size=2000,replace=FALSE)))
-  G <- GSEPD_INIT(Output_Folder="OUT",
-                finalCounts=round(IlluminaBodymap[rows_of_interest , ]),
-                sampleMeta=IlluminaBodymapMeta,
+  data(BodymapMicro)
+  data(BodymapMicroMeta)
+  head(BodymapMicro[, 1:4])
+  set.seed(42) # DESeq2 and goseq sampling is random; fix it for reproducibility
+  G <- GSEPD_INIT(Output_Folder=file.path(tempdir(), "GSEPD_Example"),
+                finalCounts=as.matrix(BodymapMicro),
+                sampleMeta=BodymapMicroMeta,
                 COLORS=c("green","black","red"))
-  G <- GSEPD_ChangeConditions( G, c("A","B")) #set testing groups first!   
-  #G <- GSEPD_Process( G ) #would run DESeq2 and GOSeq and GSEPD comparing conditions A and B
+  G <- GSEPD_ChangeConditions( G, c("adipose","blood")) #set testing groups first!   
+  #G <- GSEPD_Process( G ) #would run DESeq2 and GOSeq and GSEPD comparing the two groups
+ 
+  \donttest{ #the full pipeline takes about half a minute on this 300 gene fixture
+  G <- GSEPD_Process( G )
+  # the same run as one in-memory object (see GSEPDResult and GSEPD_Process's value=):
+  # res <- GSEPD_Process(G, value = "result")
+  # exportGSEPD(res, file.path(tempdir(), "GSEPD_Export"))
+  }
  
 }
 

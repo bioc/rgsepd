@@ -28,23 +28,11 @@ No return value: generates a figure.
 
 \examples{
 
-  data("IlluminaBodymap")
-  data("IlluminaBodymapMeta")
-  set.seed(1000) #fixed randomness
-  x <- Name_to_RefSeq(c("HIF1A","EGFR","MYH7","CD33","BRCA2"))
-  isoform_ids = intersect(x, rownames(IlluminaBodymap))
-  rows_of_interest <- unique( c( isoform_ids ,
-                                 sample(rownames(IlluminaBodymap),
-                                        size=2000,replace=FALSE)))
-  G <- GSEPD_INIT(Output_Folder="OUT",
-                finalCounts=round(IlluminaBodymap[rows_of_interest , ]),
-                sampleMeta=IlluminaBodymapMeta,
-                COLORS=c("green","black","red"))
-                
-  G <- GSEPD_ChangeConditions( G, c("A","B")) #set testing groups first!    
-  G <- GSEPD_Process( G ) #have to have processed results to plot them
-  
-  GSEPD_Heatmap(G, genes=sample(rownames(G$finalCounts),8) )
+  data(BodymapMicroResult)  # a small completed run: BodymapMicro, adipose vs blood
+  G <- GSEPD_ChangeOutput(resultConfig(BodymapMicroResult),
+                          file.path(tempdir(), "GSEPD_Example"))
+  genes <- head(rownames(deTable(BodymapMicroResult)), 8)
+  GSEPD_Heatmap(G, genes=genes )
   
 }
 

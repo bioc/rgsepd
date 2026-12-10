@@ -16,19 +16,9 @@ a boolean value, when FALSE, default behavior is to color points to match the te
 
 
 \examples{
-  data("IlluminaBodymap")
-  data("IlluminaBodymapMeta")
-  set.seed(1000) #fixed randomness
-  isoform_ids <- Name_to_RefSeq(c("HIF1A","EGFR","MYH7","CD33","BRCA2"))
-  rows_of_interest <- unique( c( isoform_ids ,
-                                 sample(rownames(IlluminaBodymap),
-                                        size=2000,replace=FALSE)))
-  G <- GSEPD_INIT(Output_Folder="OUT",
-                finalCounts=round(IlluminaBodymap[rows_of_interest , ]),
-                sampleMeta=IlluminaBodymapMeta,
-                COLORS=c("green","black","red"))
-  G <- GSEPD_ChangeConditions( G, c("A","B")) #set testing groups first!           
-  G <- GSEPD_Process( G ) #have to have processed results to plot them
+  data(BodymapMicroResult)  # a small completed run: BodymapMicro, adipose vs blood
+  G <- GSEPD_ChangeOutput(resultConfig(BodymapMicroResult),
+                          file.path(tempdir(), "GSEPD_Example"))
   GSEPD_PCA_Plot(G)
   
 }
