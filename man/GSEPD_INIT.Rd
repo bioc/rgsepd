@@ -8,7 +8,7 @@ Initialization}
 GSEPD_INIT(Output_Folder = "OUT", finalCounts = NULL, sampleMeta = NULL,
 DESeqDataSet = NULL, renormalize = TRUE, vstBlind=TRUE,
   COLORS = c("green", "gray", "red"),
-  C2T = "x" )
+  C2T = "x", write_files = TRUE )
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
@@ -20,6 +20,7 @@ DESeqDataSet = NULL, renormalize = TRUE, vstBlind=TRUE,
   \item{vstBlind}{Exposes the option from DESeq2 to change the way varianceStabilizingTransformation works. According to the DESeq manual: blind=TRUE should be used for comparing samples in an manner unbiased by prior information on samples ... If many of genes have large differences in counts due to the experimental design, it is important to set blind=FALSE for downstream analysis.}
   \item{COLORS}{A three element vector of colors to make the heatmaps, the first element is the under-expressed genes, and the third element is the over-expressed genes. Defaults to green-red through gray.}
   \item{C2T}{This symbol is used in the filenames to delimit sample groups.}
+  \item{write_files}{Boolean, default TRUE. When TRUE the pipeline writes its tables and figures into Output_Folder, creating it in the working directory, exactly as before. When FALSE nothing is written to the working directory: the pipeline works in a private temporary folder and GSEPD_Process attaches the collected \code{\linkS4class{GSEPDResult}} to \code{G$result}; persist it deliberately with \code{\link{exportGSEPD}} or \code{\link{saveGSEPD}}. The temp workspace is not kept between sessions, so folder-based resumption of an interrupted run only applies when write_files=TRUE.}
   
 }
 \details{This function sets up the master parameter object, and therefore must be called first. This object includes all configurable parameters you can change before running the pipeline. Count data should be provided in the finalCounts matrix, with phenotype and sample data in the sampleMeta matrix. Optionally, these data may be packages in a DESeqDataSet instead. Rows with no expression are dropped at the point of loading.}

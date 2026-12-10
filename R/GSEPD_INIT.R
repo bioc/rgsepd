@@ -2,7 +2,7 @@
 GSEPD_INIT <- function( Output_Folder="OUT" ,finalCounts=NULL, sampleMeta=NULL,
                         DESeqDataSet = NULL, renormalize=TRUE, vstBlind=TRUE,
                         COLORS = c("green", "gray", "red"),
-                        C2T = "x" ){
+                        C2T = "x", write_files = TRUE ){
   
   GSEPD=list(); #master object antipattern
   
@@ -39,10 +39,17 @@ GSEPD_INIT <- function( Output_Folder="OUT" ,finalCounts=NULL, sampleMeta=NULL,
   }
   
   
-  GSEPD$Output_Folder = Output_Folder #new files are generated into this sub-folder
-  
-  if(!(file.exists(GSEPD$Output_Folder)))
+  GSEPD$write_files = write_files
+  if(write_files){
+    GSEPD$Output_Folder = Output_Folder #new files are generated into this sub-folder
+    if(!(file.exists(GSEPD$Output_Folder)))
+      dir.create(GSEPD$Output_Folder)
+  }else{
+    # object-first mode: work in a private temp workspace that the caller
+    # never sees; persist explicitly via exportGSEPD()/saveGSEPD() instead.
+    GSEPD$Output_Folder = tempfile(pattern = "rgsepd-work-")
     dir.create(GSEPD$Output_Folder)
+  }
   
   GSEPD$Output_SCGO <- paste(GSEPD$Output_Folder,"/SCGO",sep="")
   

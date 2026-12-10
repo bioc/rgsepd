@@ -67,6 +67,7 @@ GSEPD_Process <- function(GSEPD){
     GSEPD_ProjectionProcessor(GSEPD) #and do a lot of work.
   }
   MergeResultsTables(GSEPD)
+  GSEPD$result <- GSEPD_Result(GSEPD)   # always available in memory (TF-3)
   if(!GSEPD$QUIET) message("All Done!")
   #finally return
   GSEPD

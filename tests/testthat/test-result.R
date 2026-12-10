@@ -69,3 +69,45 @@ test_that("GSEPD_Result demands a set-up run", {
   G <- GSEPD_ChangeConditions(G, c("adipose", "blood"))
   expect_error(GSEPD_Result(G), "GSEPD_Process")   # C2T set but no run yet
 })
+
+test_that("write_files=FALSE hides all output and yields the same results", {
+  withr::local_dir(withr::local_tempdir())
+  m <- read.csv(FIXTURE_CSV2, row.names = 1, check.names = FALSE)
+  sm <- data.frame(Sample = colnames(m),
+                   Condition = sub("\\.[0-9]+$", "", colnames(m)),
+                   stringsAsFactors = FALSE)
+
+  set.seed(42)
+  Ga <- GSEPD_INIT(finalCounts = as.matrix(m), sampleMeta = sm)
+  Ga$QUIET <- TRUE
+  Ga <- GSEPD_ChangeConditions(Ga, c("adipose", "blood"))
+  suppressWarnings(Ga <- GSEPD_Process(Ga))
+  expect_true(dir.exists("OUT"))
+  wdA <- normalizePath("OUT")             # remember before changing dirs
+
+  setwd(withr::local_tempdir())
+  set.seed(42)
+  Gb <- GSEPD_INIT(finalCounts = as.matrix(m), sampleMeta = sm,
+                   write_files = FALSE)
+  Gb$QUIET <- TRUE
+  Gb <- GSEPD_ChangeConditions(Gb, c("adipose", "blood"))
+  suppressWarnings(Gb <- GSEPD_Process(Gb))
+  expect_false(dir.exists("OUT"))          # nothing in the user's folder
+  expect_false(dir.exists("OUT2"))
+  expect_equal(list.files(), character(0)) # truly nothing, even later
+
+  expect_setequal(names(resultTables(Gb$result)), names(resultTables(Ga$result)))
+  expect_equal(resultTables(Gb$result), resultTables(Ga$result),
+               tolerance = 1e-8)
+
+  # the object alone can still produce the classic folder on demand
+  exportGSEPD(Gb$result, "PICKED")
+  fa <- GSEPD_ResultFiles(Ga, folder = wdA)
+  fb <- GSEPD_ResultFiles(Gb, folder = "PICKED")
+  for (nm in names(fa)) {
+    # names differ only by folder; contents must match
+    expect_equal(read.csv(fb[[nm]], check.names = FALSE, row.names = 1),
+                 read.csv(fa[[nm]], check.names = FALSE, row.names = 1),
+                 tolerance = 1e-8, info = nm)
+  }
+})

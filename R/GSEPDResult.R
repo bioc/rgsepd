@@ -19,10 +19,8 @@ setClass("GSEPDResult",
 
 # the canonical CSV inventory of a run, keyed by table name
 GSEPD_ResultFiles <- function(G, folder = G$Output_Folder) {
-  if(is.null(G$Conditions))
+  if(is.null(G$C2T) || is.null(G$Conditions))
     stop("GSEPD_Result needs a run that has passed GSEPD_ChangeConditions")
-  if(!file.exists(DESEQ_RFile(G)))
-    stop("GSEPD_Result needs a completed GSEPD_Process run (no DE results file yet)")
   c1 <- G$C2T[1]; c2 <- G$C2T[2]
   gg <- function(prefix, ext="csv") paste0(folder, "/", prefix, c1, ".", c2, ".", ext)
   list(
@@ -47,6 +45,8 @@ GSEPD_ResultFiles <- function(G, folder = G$Output_Folder) {
 # collect tables from a completed G (after GSEPD_Process)
 GSEPD_Result <- function(G) {
   files <- GSEPD_ResultFiles(G)
+  if (!file.exists(files[["de"]]))
+    stop("GSEPD_Result needs a completed GSEPD_Process run (no DE results file yet)")
   tables <- list()
   missing <- character(0)
   for (nm in names(files)) {
