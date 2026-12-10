@@ -30,6 +30,11 @@ CHANGES IN VERSION 1.48
    directory: run it with demo(GSEPD_HSMM). It needs the
    HSMMSingleCell package and says so when that package is absent.
 
+ - BUGFIX: a run in which no GO category passes the enrichment limits
+   (small gene lists) stopped the pipeline in MergeResultsTables with
+   "cannot open the connection". It now warns, skips the GSEPD.HMA
+   merge, and returns the differential expression tables.
+
 CHANGES IN VERSION 1.27
 --------------------------
 
