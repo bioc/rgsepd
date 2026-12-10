@@ -1,82 +1,82 @@
 "","category","over_represented_padj.x","Term.x","GOSEQ_DEG_Type","HGNC","LOG2.X.Y.","REFSEQ","adiposex4","bloodx4","PVAL","PADJ"
-"88","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","BTK",-5.06,"NM_000061",7.47,12.5,0,0
-"89","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","EDNRB",11.4,"NM_000115",14.4,3.38,0,0
-"90","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","CYBA",-1.94,"NM_000101",12.2,14.2,1.45619650892614e-219,9.02841835534209e-219
-"91","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","APOE",10.9,"NM_000041",12.8,2.31,2.59416967643231e-165,1.34032099949003e-164
-"92","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","C2",2.39,"NM_000063",11.1,8.76,2.15683402224305e-104,9.25779526470479e-104
-"93","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","ERCC6",-1.78,"NM_000124",8.92,10.7,1.64002086448354e-28,4.71717341433926e-28
-"94","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","LYZ",-5.86,"NM_000239",13.2,19,0,0
-"95","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","LEP",9.51,"NM_000230",11.6,2.65,6.85075321827353e-137,3.23959347101409e-136
-"96","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","LYST",-2.47,"NM_000081",11.7,14.2,0,0
-"97","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","CFI",13.2,"NM_000204",10.9,0.538,1.44371863470094e-34,4.4755277675729e-34
-"98","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","GCH1",-3.66,"NM_000161",8.31,12,0,0
-"99","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","CIITA",-3.09,"NM_000246",7.75,10.8,1.92442880192049e-152,9.41957255676871e-152
-"100","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","PLA2G2A",9.11,"NM_000300",13.3,4.42,0,0
-"101","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","CFH",3.84,"NM_000186",12.9,9.06,0,0
-"102","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","A2M",8.45,"NM_000014",16.6,8.13,0,0
-"103","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","PPT1",-2.26,"NM_000310",11.8,14.1,0,0
-"104","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","ASS1",10.6,"NM_000050",12.8,2.47,3.42617323951448e-192,1.95082108943783e-191
-"105","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","MEFV",-5.01,"NM_000243",8.14,13.1,0,0
-"106","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","GSN",5.49,"NM_000177",17.2,11.7,0,0
-"107","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","FGFR2",2.51,"NM_000141",7.56,5.14,1.25522218560494e-13,3.04527817203287e-13
-"108","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","C6",13.1,"NM_000065",10.9,0.538,2.11630691384991e-34,6.48845746114422e-34
-"109","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","MPO",3.96,"NM_000250",12,8.01,0,0
-"110","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","C3",6.07,"NM_000064",15.2,9.1,0,0
-"111","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","ARG1",3.59,"NM_000045",10.4,6.85,1.40566323673817e-177,7.68980476568529e-177
-"112","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","CD36",2.57,"NM_000072",16.3,13.8,0,0
-"113","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","SERPING1",5.25,"NM_000062",15.9,10.6,0,0
-"114","GO:0009607",0.042945538803681,"response to biotic stimulus","Mix","NCF1",-5.15,"NM_000265",7.46,12.6,0,0
-"115","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","C2",2.39,"NM_000063",11.1,8.76,2.15683402224305e-104,9.25779526470479e-104
-"116","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","A2M",8.45,"NM_000014",16.6,8.13,0,0
-"117","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","CIITA",-3.09,"NM_000246",7.75,10.8,1.92442880192049e-152,9.41957255676871e-152
-"118","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","C6",13.1,"NM_000065",10.9,0.538,2.11630691384991e-34,6.48845746114422e-34
-"119","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","MPO",3.96,"NM_000250",12,8.01,0,0
-"120","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","CYBA",-1.94,"NM_000101",12.2,14.2,1.45619650892614e-219,9.02841835534209e-219
-"121","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","MEFV",-5.01,"NM_000243",8.14,13.1,0,0
-"122","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","ERCC6",-1.78,"NM_000124",8.92,10.7,1.64002086448354e-28,4.71717341433926e-28
-"123","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","PPT1",-2.26,"NM_000310",11.8,14.1,0,0
-"124","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","SERPING1",5.25,"NM_000062",15.9,10.6,0,0
-"125","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","APOE",10.9,"NM_000041",12.8,2.31,2.59416967643231e-165,1.34032099949003e-164
-"126","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","FGFR2",2.51,"NM_000141",7.56,5.14,1.25522218560494e-13,3.04527817203287e-13
-"127","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","GCH1",-3.66,"NM_000161",8.31,12,0,0
-"128","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","GSN",5.49,"NM_000177",17.2,11.7,0,0
-"129","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","PLA2G2A",9.11,"NM_000300",13.3,4.42,0,0
-"130","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","CFH",3.84,"NM_000186",12.9,9.06,0,0
-"131","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","LEP",9.51,"NM_000230",11.6,2.65,6.85075321827353e-137,3.23959347101409e-136
-"132","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","NCF1",-5.15,"NM_000265",7.46,12.6,0,0
-"133","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","LYST",-2.47,"NM_000081",11.7,14.2,0,0
-"134","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","EDNRB",11.4,"NM_000115",14.4,3.38,0,0
-"135","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","ARG1",3.59,"NM_000045",10.4,6.85,1.40566323673817e-177,7.68980476568529e-177
-"136","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","ASS1",10.6,"NM_000050",12.8,2.47,3.42617323951448e-192,1.95082108943783e-191
-"137","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","CD36",2.57,"NM_000072",16.3,13.8,0,0
-"138","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","C3",6.07,"NM_000064",15.2,9.1,0,0
-"139","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","BTK",-5.06,"NM_000061",7.47,12.5,0,0
-"140","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","CFI",13.2,"NM_000204",10.9,0.538,1.44371863470094e-34,4.4755277675729e-34
-"141","GO:0043207",0.042945538803681,"response to external biotic stimulus","Mix","LYZ",-5.86,"NM_000239",13.2,19,0,0
-"142","GO:0051707",0.042945538803681,"response to other organism","Mix","CIITA",-3.09,"NM_000246",7.75,10.8,1.92442880192049e-152,9.41957255676871e-152
-"143","GO:0051707",0.042945538803681,"response to other organism","Mix","ERCC6",-1.78,"NM_000124",8.92,10.7,1.64002086448354e-28,4.71717341433926e-28
-"144","GO:0051707",0.042945538803681,"response to other organism","Mix","GSN",5.49,"NM_000177",17.2,11.7,0,0
-"145","GO:0051707",0.042945538803681,"response to other organism","Mix","MPO",3.96,"NM_000250",12,8.01,0,0
-"146","GO:0051707",0.042945538803681,"response to other organism","Mix","APOE",10.9,"NM_000041",12.8,2.31,2.59416967643231e-165,1.34032099949003e-164
-"147","GO:0051707",0.042945538803681,"response to other organism","Mix","CFI",13.2,"NM_000204",10.9,0.538,1.44371863470094e-34,4.4755277675729e-34
-"148","GO:0051707",0.042945538803681,"response to other organism","Mix","A2M",8.45,"NM_000014",16.6,8.13,0,0
-"149","GO:0051707",0.042945538803681,"response to other organism","Mix","C3",6.07,"NM_000064",15.2,9.1,0,0
-"150","GO:0051707",0.042945538803681,"response to other organism","Mix","EDNRB",11.4,"NM_000115",14.4,3.38,0,0
-"151","GO:0051707",0.042945538803681,"response to other organism","Mix","GCH1",-3.66,"NM_000161",8.31,12,0,0
-"152","GO:0051707",0.042945538803681,"response to other organism","Mix","LYST",-2.47,"NM_000081",11.7,14.2,0,0
-"153","GO:0051707",0.042945538803681,"response to other organism","Mix","NCF1",-5.15,"NM_000265",7.46,12.6,0,0
-"154","GO:0051707",0.042945538803681,"response to other organism","Mix","FGFR2",2.51,"NM_000141",7.56,5.14,1.25522218560494e-13,3.04527817203287e-13
-"155","GO:0051707",0.042945538803681,"response to other organism","Mix","LYZ",-5.86,"NM_000239",13.2,19,0,0
-"156","GO:0051707",0.042945538803681,"response to other organism","Mix","MEFV",-5.01,"NM_000243",8.14,13.1,0,0
-"157","GO:0051707",0.042945538803681,"response to other organism","Mix","PLA2G2A",9.11,"NM_000300",13.3,4.42,0,0
-"158","GO:0051707",0.042945538803681,"response to other organism","Mix","CD36",2.57,"NM_000072",16.3,13.8,0,0
-"159","GO:0051707",0.042945538803681,"response to other organism","Mix","ARG1",3.59,"NM_000045",10.4,6.85,1.40566323673817e-177,7.68980476568529e-177
-"160","GO:0051707",0.042945538803681,"response to other organism","Mix","SERPING1",5.25,"NM_000062",15.9,10.6,0,0
-"161","GO:0051707",0.042945538803681,"response to other organism","Mix","PPT1",-2.26,"NM_000310",11.8,14.1,0,0
-"162","GO:0051707",0.042945538803681,"response to other organism","Mix","CYBA",-1.94,"NM_000101",12.2,14.2,1.45619650892614e-219,9.02841835534209e-219
-"163","GO:0051707",0.042945538803681,"response to other organism","Mix","LEP",9.51,"NM_000230",11.6,2.65,6.85075321827353e-137,3.23959347101409e-136
-"164","GO:0051707",0.042945538803681,"response to other organism","Mix","C6",13.1,"NM_000065",10.9,0.538,2.11630691384991e-34,6.48845746114422e-34
-"165","GO:0051707",0.042945538803681,"response to other organism","Mix","CFH",3.84,"NM_000186",12.9,9.06,0,0
-"166","GO:0051707",0.042945538803681,"response to other organism","Mix","C2",2.39,"NM_000063",11.1,8.76,2.15683402224305e-104,9.25779526470479e-104
-"167","GO:0051707",0.042945538803681,"response to other organism","Mix","BTK",-5.06,"NM_000061",7.47,12.5,0,0
-"168","GO:0051707",0.042945538803681,"response to other organism","Mix","ASS1",10.6,"NM_000050",12.8,2.47,3.42617323951448e-192,1.95082108943783e-191
+"88","GO:0009607",0.0429455,"response to biotic stimulus","Mix","BTK",-5.06364,"NM_000061",7.47462,12.5162,0,0
+"89","GO:0009607",0.0429455,"response to biotic stimulus","Mix","EDNRB",11.4314,"NM_000115",14.3997,3.38312,0,0
+"90","GO:0009607",0.0429455,"response to biotic stimulus","Mix","CYBA",-1.93798,"NM_000101",12.2183,14.1555,1.4562e-219,9.02842e-219
+"91","GO:0009607",0.0429455,"response to biotic stimulus","Mix","APOE",10.8872,"NM_000041",12.8272,2.31327,2.59417e-165,1.34032e-164
+"92","GO:0009607",0.0429455,"response to biotic stimulus","Mix","C2",2.39069,"NM_000063",11.1405,8.75555,2.15683e-104,9.2578e-104
+"93","GO:0009607",0.0429455,"response to biotic stimulus","Mix","ERCC6",-1.77962,"NM_000124",8.9174,10.6923,1.64002e-28,4.71717e-28
+"94","GO:0009607",0.0429455,"response to biotic stimulus","Mix","LYZ",-5.85631,"NM_000239",13.1582,19.0139,0,0
+"95","GO:0009607",0.0429455,"response to biotic stimulus","Mix","LEP",9.50905,"NM_000230",11.6126,2.65042,6.85075e-137,3.23959e-136
+"96","GO:0009607",0.0429455,"response to biotic stimulus","Mix","LYST",-2.46533,"NM_000081",11.7405,14.2045,0,0
+"97","GO:0009607",0.0429455,"response to biotic stimulus","Mix","CFI",13.1538,"NM_000204",10.9371,0.538118,1.44372e-34,4.47553e-34
+"98","GO:0009607",0.0429455,"response to biotic stimulus","Mix","GCH1",-3.65996,"NM_000161",8.31062,11.959,0,0
+"99","GO:0009607",0.0429455,"response to biotic stimulus","Mix","CIITA",-3.08619,"NM_000246",7.75385,10.8294,1.92443e-152,9.41957e-152
+"100","GO:0009607",0.0429455,"response to biotic stimulus","Mix","PLA2G2A",9.1142,"NM_000300",13.349,4.41953,0,0
+"101","GO:0009607",0.0429455,"response to biotic stimulus","Mix","CFH",3.83803,"NM_000186",12.8913,9.06001,0,0
+"102","GO:0009607",0.0429455,"response to biotic stimulus","Mix","A2M",8.4473,"NM_000014",16.5631,8.12999,0,0
+"103","GO:0009607",0.0429455,"response to biotic stimulus","Mix","PPT1",-2.2639,"NM_000310",11.8308,14.0934,0,0
+"104","GO:0009607",0.0429455,"response to biotic stimulus","Mix","ASS1",10.5631,"NM_000050",12.8177,2.46746,3.42617e-192,1.95082e-191
+"105","GO:0009607",0.0429455,"response to biotic stimulus","Mix","MEFV",-5.00683,"NM_000243",8.14423,13.1399,0,0
+"106","GO:0009607",0.0429455,"response to biotic stimulus","Mix","GSN",5.49276,"NM_000177",17.2364,11.7446,0,0
+"107","GO:0009607",0.0429455,"response to biotic stimulus","Mix","FGFR2",2.5117,"NM_000141",7.56399,5.13846,1.25522e-13,3.04528e-13
+"108","GO:0009607",0.0429455,"response to biotic stimulus","Mix","C6",13.1252,"NM_000065",10.9072,0.538118,2.11631e-34,6.48846e-34
+"109","GO:0009607",0.0429455,"response to biotic stimulus","Mix","MPO",3.95875,"NM_000250",11.9528,8.00672,0,0
+"110","GO:0009607",0.0429455,"response to biotic stimulus","Mix","C3",6.07302,"NM_000064",15.1674,9.10095,0,0
+"111","GO:0009607",0.0429455,"response to biotic stimulus","Mix","ARG1",3.58947,"NM_000045",10.4069,6.84794,1.40566e-177,7.6898e-177
+"112","GO:0009607",0.0429455,"response to biotic stimulus","Mix","CD36",2.5742,"NM_000072",16.3286,13.7544,0,0
+"113","GO:0009607",0.0429455,"response to biotic stimulus","Mix","SERPING1",5.25489,"NM_000062",15.8624,10.6096,0,0
+"114","GO:0009607",0.0429455,"response to biotic stimulus","Mix","NCF1",-5.15378,"NM_000265",7.46475,12.6135,0,0
+"115","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","C2",2.39069,"NM_000063",11.1405,8.75555,2.15683e-104,9.2578e-104
+"116","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","A2M",8.4473,"NM_000014",16.5631,8.12999,0,0
+"117","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","CIITA",-3.08619,"NM_000246",7.75385,10.8294,1.92443e-152,9.41957e-152
+"118","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","C6",13.1252,"NM_000065",10.9072,0.538118,2.11631e-34,6.48846e-34
+"119","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","MPO",3.95875,"NM_000250",11.9528,8.00672,0,0
+"120","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","CYBA",-1.93798,"NM_000101",12.2183,14.1555,1.4562e-219,9.02842e-219
+"121","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","MEFV",-5.00683,"NM_000243",8.14423,13.1399,0,0
+"122","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","ERCC6",-1.77962,"NM_000124",8.9174,10.6923,1.64002e-28,4.71717e-28
+"123","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","PPT1",-2.2639,"NM_000310",11.8308,14.0934,0,0
+"124","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","SERPING1",5.25489,"NM_000062",15.8624,10.6096,0,0
+"125","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","APOE",10.8872,"NM_000041",12.8272,2.31327,2.59417e-165,1.34032e-164
+"126","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","FGFR2",2.5117,"NM_000141",7.56399,5.13846,1.25522e-13,3.04528e-13
+"127","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","GCH1",-3.65996,"NM_000161",8.31062,11.959,0,0
+"128","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","GSN",5.49276,"NM_000177",17.2364,11.7446,0,0
+"129","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","PLA2G2A",9.1142,"NM_000300",13.349,4.41953,0,0
+"130","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","CFH",3.83803,"NM_000186",12.8913,9.06001,0,0
+"131","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","LEP",9.50905,"NM_000230",11.6126,2.65042,6.85075e-137,3.23959e-136
+"132","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","NCF1",-5.15378,"NM_000265",7.46475,12.6135,0,0
+"133","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","LYST",-2.46533,"NM_000081",11.7405,14.2045,0,0
+"134","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","EDNRB",11.4314,"NM_000115",14.3997,3.38312,0,0
+"135","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","ARG1",3.58947,"NM_000045",10.4069,6.84794,1.40566e-177,7.6898e-177
+"136","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","ASS1",10.5631,"NM_000050",12.8177,2.46746,3.42617e-192,1.95082e-191
+"137","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","CD36",2.5742,"NM_000072",16.3286,13.7544,0,0
+"138","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","C3",6.07302,"NM_000064",15.1674,9.10095,0,0
+"139","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","BTK",-5.06364,"NM_000061",7.47462,12.5162,0,0
+"140","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","CFI",13.1538,"NM_000204",10.9371,0.538118,1.44372e-34,4.47553e-34
+"141","GO:0043207",0.0429455,"response to external biotic stimulus","Mix","LYZ",-5.85631,"NM_000239",13.1582,19.0139,0,0
+"142","GO:0051707",0.0429455,"response to other organism","Mix","CIITA",-3.08619,"NM_000246",7.75385,10.8294,1.92443e-152,9.41957e-152
+"143","GO:0051707",0.0429455,"response to other organism","Mix","ERCC6",-1.77962,"NM_000124",8.9174,10.6923,1.64002e-28,4.71717e-28
+"144","GO:0051707",0.0429455,"response to other organism","Mix","GSN",5.49276,"NM_000177",17.2364,11.7446,0,0
+"145","GO:0051707",0.0429455,"response to other organism","Mix","MPO",3.95875,"NM_000250",11.9528,8.00672,0,0
+"146","GO:0051707",0.0429455,"response to other organism","Mix","APOE",10.8872,"NM_000041",12.8272,2.31327,2.59417e-165,1.34032e-164
+"147","GO:0051707",0.0429455,"response to other organism","Mix","CFI",13.1538,"NM_000204",10.9371,0.538118,1.44372e-34,4.47553e-34
+"148","GO:0051707",0.0429455,"response to other organism","Mix","A2M",8.4473,"NM_000014",16.5631,8.12999,0,0
+"149","GO:0051707",0.0429455,"response to other organism","Mix","C3",6.07302,"NM_000064",15.1674,9.10095,0,0
+"150","GO:0051707",0.0429455,"response to other organism","Mix","EDNRB",11.4314,"NM_000115",14.3997,3.38312,0,0
+"151","GO:0051707",0.0429455,"response to other organism","Mix","GCH1",-3.65996,"NM_000161",8.31062,11.959,0,0
+"152","GO:0051707",0.0429455,"response to other organism","Mix","LYST",-2.46533,"NM_000081",11.7405,14.2045,0,0
+"153","GO:0051707",0.0429455,"response to other organism","Mix","NCF1",-5.15378,"NM_000265",7.46475,12.6135,0,0
+"154","GO:0051707",0.0429455,"response to other organism","Mix","FGFR2",2.5117,"NM_000141",7.56399,5.13846,1.25522e-13,3.04528e-13
+"155","GO:0051707",0.0429455,"response to other organism","Mix","LYZ",-5.85631,"NM_000239",13.1582,19.0139,0,0
+"156","GO:0051707",0.0429455,"response to other organism","Mix","MEFV",-5.00683,"NM_000243",8.14423,13.1399,0,0
+"157","GO:0051707",0.0429455,"response to other organism","Mix","PLA2G2A",9.1142,"NM_000300",13.349,4.41953,0,0
+"158","GO:0051707",0.0429455,"response to other organism","Mix","CD36",2.5742,"NM_000072",16.3286,13.7544,0,0
+"159","GO:0051707",0.0429455,"response to other organism","Mix","ARG1",3.58947,"NM_000045",10.4069,6.84794,1.40566e-177,7.6898e-177
+"160","GO:0051707",0.0429455,"response to other organism","Mix","SERPING1",5.25489,"NM_000062",15.8624,10.6096,0,0
+"161","GO:0051707",0.0429455,"response to other organism","Mix","PPT1",-2.2639,"NM_000310",11.8308,14.0934,0,0
+"162","GO:0051707",0.0429455,"response to other organism","Mix","CYBA",-1.93798,"NM_000101",12.2183,14.1555,1.4562e-219,9.02842e-219
+"163","GO:0051707",0.0429455,"response to other organism","Mix","LEP",9.50905,"NM_000230",11.6126,2.65042,6.85075e-137,3.23959e-136
+"164","GO:0051707",0.0429455,"response to other organism","Mix","C6",13.1252,"NM_000065",10.9072,0.538118,2.11631e-34,6.48846e-34
+"165","GO:0051707",0.0429455,"response to other organism","Mix","CFH",3.83803,"NM_000186",12.8913,9.06001,0,0
+"166","GO:0051707",0.0429455,"response to other organism","Mix","C2",2.39069,"NM_000063",11.1405,8.75555,2.15683e-104,9.2578e-104
+"167","GO:0051707",0.0429455,"response to other organism","Mix","BTK",-5.06364,"NM_000061",7.47462,12.5162,0,0
+"168","GO:0051707",0.0429455,"response to other organism","Mix","ASS1",10.5631,"NM_000050",12.8177,2.46746,3.42617e-192,1.95082e-191

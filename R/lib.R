@@ -94,15 +94,15 @@ FileMerge<-function(GSEPD){
   
   if(!GSEPD$QUIET)Message_Generate(GSEPD_MFile(GSEPD))
   
-  data.GO <- read.csv(GSEPD_GOFile(GSEPD),as.is=TRUE,header=TRUE)
+  data.GO <- readGSEPD(GSEPD,"go",GSEPD_GOFile(GSEPD),as.is=TRUE,header=TRUE)
   sGO1<-subset(data.GO[,c("category","over_represented_padj","Term")] , 
                    data.GO$over_represented_padj < (GSEPD$LIMIT$GO_PVAL * 1.25));
   sGO1$GOSEQ_DEG_Type <- rep("Mix", nrow(sGO1)) ; rm(data.GO)
-  data.GO <- read.csv(GSEPD_GOUpFile(GSEPD),as.is=TRUE,header=TRUE)
+  data.GO <- readGSEPD(GSEPD,"go_up",GSEPD_GOUpFile(GSEPD),as.is=TRUE,header=TRUE)
   sGO2<-subset(data.GO[,c("category","over_represented_padj","Term")] , 
                data.GO$over_represented_padj < (GSEPD$LIMIT$GO_PVAL * 1.25));
   sGO2$GOSEQ_DEG_Type <- rep("Up", nrow(sGO2)) ; rm(data.GO)
-  data.GO <- read.csv(GSEPD_GODownFile(GSEPD),as.is=TRUE,header=TRUE)
+  data.GO <- readGSEPD(GSEPD,"go_down",GSEPD_GODownFile(GSEPD),as.is=TRUE,header=TRUE)
   sGO3<-subset(data.GO[,c("category","over_represented_padj","Term")] , 
                data.GO$over_represented_padj < (GSEPD$LIMIT$GO_PVAL * 1.25));
   sGO3$GOSEQ_DEG_Type <- rep("Down", nrow(sGO3)) ; rm(data.GO)
@@ -110,7 +110,7 @@ FileMerge<-function(GSEPD){
   sdata.GO <- rbind(sGO3,sGO2,sGO1) ; rm(sGO1,sGO2,sGO3)
   sdata.GO <- subset(sdata.GO, !duplicated(sdata.GO$category)) 
   
-  data.GO2 <- read.csv(GSEPD_GO2File(GSEPD),as.is=TRUE,header=TRUE)
+  data.GO2 <- readGSEPD(GSEPD,"go2",GSEPD_GO2File(GSEPD),as.is=TRUE,header=TRUE)
   
   tcats <- table(data.GO2$category)
   cats<-unique(data.GO2$category)
@@ -121,9 +121,74 @@ FileMerge<-function(GSEPD){
   mdata<-subset(mdata, mdata$category %in% cats,
                 select=c("category", "over_represented_padj.x","Term.x","GOSEQ_DEG_Type","HGNC", "LOG2.X.Y.","REFSEQ",
                          GSEPD$C2T[1],GSEPD$C2T[2], "PVAL","PADJ") )
-  write.csv(mdata,GSEPD_MFile(GSEPD))
+  GSEPD <- writeGSEPDcsv(GSEPD,"merge",mdata,GSEPD_MFile(GSEPD))   # -> GSEPD with table stashed
 }
 
+
+# the custom header line of the .Annote / .Annote_Filter files, in one place:
+# the writer emits it verbatim, the in-run memory copy carries it through
+# check.names mangling (like any reader of the file sees), and the collector
+# restores the verbatim form for exportGSEPD round-trip fidelity.
+AnnoteColumns <- function(G)
+  c("REFSEQ","baseMean",G$C2T[1],G$C2T[2],"(X/Y)","LOG2(X/Y)","lfcSE","PVAL","PADJ","HGNC","ENTREZ")
+
+## ---- TF-4: rounded CSV rendering + full-precision in-memory tables ----
+# Files are human presentation (significant digits); analysis truth lives in
+# G$mem keyed by table name, carrying the SAME shape a downstream read.csv()
+# of that file would produce (including check.names mangled column names),
+# so memory-first readers are drop-in equivalent to file parsing.
+
+roundSignif <- function(df, sigfig) {
+  if (is.null(sigfig)) return(df)
+  num <- vapply(df, is.numeric, logical(1))
+  df[num] <- lapply(df[num], function(v) signif(v, digits = sigfig))
+  df
+}
+
+# per-table rendering digits (TF-4 decision menu): stats tables render at
+# G$CSV_SIGFIG (NULL = full precision); the 3-digit projection/gene tables
+# keep their 2014 convention at 3 even in full-precision mode.
+csvSigfig <- function(G, key) {
+  if (key %in% c("alpha", "beta", "hmg1", "hmg2", "go2")) return(3L)
+  G$CSV_SIGFIG
+}
+
+# write rounded CSV and stash the full-precision table into G$mem.
+# as.data.frame first: a matrix written by write.csv parses back as a
+# data.frame (readers use $ semantics), and vapply/subset over a matrix
+# iterates CELLS, not columns -- the frame form keeps rounding 2-D.
+writeGSEPDcsv <- function(G, key, df, file, sigfig = csvSigfig(G, key), ...) {
+  df <- as.data.frame(df)
+  write.csv(roundSignif(df, sigfig), file, ...)
+  G$mem[[key]] <- df
+  invisible(G)
+}
+
+# same, for the custom-header write.table outputs (Annote files).
+# The memory copy mimics exactly what a read.csv() of the emitted file
+# yields: header names through check.names mangling ((X/Y) -> X.Y.),
+# and no carried row names (the file discards them).
+writeGSEPDtable <- function(G, key, df, file, col.names, sigfig = G$CSV_SIGFIG) {
+  write.table(roundSignif(df, sigfig), file, row.names = FALSE, sep = ",",
+              col.names = col.names)
+  m <- df
+  colnames(m) <- make.names(col.names)
+  rownames(m) <- NULL
+  G$mem[[key]] <- m
+  invisible(G)
+}
+
+# memory-first read: exact in-run tables beat re-parsing (rounded) files;
+# parsing remains the resume path for pre-existing output folders
+readGSEPD <- function(G, key, file, ...) {
+  if (!is.null(G$mem[[key]])) return(G$mem[[key]])
+  read.csv(file, ...)
+}
+
+# a table is "available" when it is in memory (this run) or on disk (resume)
+hasGSEPD <- function(G, key, file) {
+  !is.null(G$mem[[key]]) || file.exists(file)
+}
 
 Message_Generate <- function(filename,overwrite=TRUE){
   if(file.exists(filename)){
@@ -211,7 +276,7 @@ AnnotateTable <- function(G){
   infile=DESEQ_RFile(G)
   outfile=DESEQ_AFile(G)
   
-  res=read.csv(infile,header=TRUE,as.is=TRUE)
+  res=readGSEPD(G,"de",infile,header=TRUE,as.is=TRUE)
   #res has got columns like
   #id	baseMean	baseMeanA	baseMeanB	foldChange	log2FoldChange	pval	padj
   # print("dumping rows with PADJ>0.90")
@@ -247,15 +312,15 @@ AnnotateTable <- function(G){
   }
    
   res<-subset(res,select=c("id","baseMean","baseMeanA","baseMeanB","foldChange","log2FoldChange","lfcSE","pval","padj","HGNC","ENTREZ"))
-  columns = c("REFSEQ","baseMean",C2T[1],C2T[2],"(X/Y)","LOG2(X/Y)","lfcSE","PVAL","PADJ","HGNC","ENTREZ");
+  columns = AnnoteColumns(G);
   if(!G$QUIET)Message_Generate(outfile)
-  write.table(res,file=outfile,row.names=FALSE,sep=",",col.names=columns);
+  G <- writeGSEPDtable(G,"annote",res,outfile,columns);
   ## and a post-filter for shortlisting
-  write.table(subset(res, res$padj <= G$LIMIT$PADJ &
-                          abs(res$log2FoldChange) >= G$LIMIT$LFC &
-                          res$baseMean >= G$LIMIT$baseMean )
-              ,file=DESEQ_AFFile(G),row.names=FALSE,sep=",",col.names=columns);
-  
+  writeGSEPDtable(G,"annote_filter",
+                       subset(res, res$padj <= G$LIMIT$PADJ &
+                         abs(res$log2FoldChange) >= G$LIMIT$LFC &
+                         res$baseMean >= G$LIMIT$baseMean )
+              ,DESEQ_AFFile(G),columns)   # -> G with both tables stashed
 }
 
 AnnotateTable.GO <- function(G){
@@ -265,7 +330,7 @@ AnnotateTable.GO <- function(G){
   outfile2=GSEPD_GO2File(G)
   plotFile=file.path(G$Output_Folder, paste0("GOSEQ.PWF.",C2T[1],".",C2T[2],".pdf"))
   
-  data=read.csv(infile,as.is=TRUE,header=TRUE)
+  data=readGSEPD(G,"annote",infile,as.is=TRUE,header=TRUE)
   data=subset(data,!duplicated(data$ENTREZ))
   sdata=subset(data,data$ENTREZ != "NA")
   
@@ -354,9 +419,9 @@ AnnotateTable.GO <- function(G){
   Check_Missing_ForcedGO(GO.wall,igo)
   
   if(!G$QUIET)Message_Generate(outfile)
-  write.csv(GO.wall   ,outfile);
-  write.csv(GO.wall.Up,GSEPD_GOUpFile(G));
-  write.csv(GO.wall.Dn,GSEPD_GODownFile(G));
+  G <- writeGSEPDcsv(G,"go"      ,GO.wall   ,outfile)
+  G <- writeGSEPDcsv(G,"go_up"   ,GO.wall.Up,GSEPD_GOUpFile(G))
+  G <- writeGSEPDcsv(G,"go_down" ,GO.wall.Dn,GSEPD_GODownFile(G))
   
   message("Written GO categories, now reverse mapping");
   test.cats = c("GO:CC", "GO:BP", "GO:MF")
@@ -392,8 +457,7 @@ AnnotateTable.GO <- function(G){
             "numDEInCat",	"numInCat",	"Term",	"Ontology")
  #keepCol[ !(keepCol %in% colnames(merged))]
   merged=subset(merged,merged$numInCat<800 |  merged$category %in% igo, select=keepCol)
-  merged[,c(G$C2T[1],G$C2T[2], "LOG2.X.Y.")] = signif( merged[,c(G$C2T[1],G$C2T[2], "LOG2.X.Y.")], digits=3 )
-  write.csv(merged,outfile2)
+  G <- writeGSEPDcsv(G,"go2",merged,outfile2,sigfig=3)  # cross-product table: coarse by Karl's design
 }
 
 Check_Missing_ForcedGO <- function(go2, include_list){

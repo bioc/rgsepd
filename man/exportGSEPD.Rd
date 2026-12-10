@@ -2,11 +2,12 @@
 \alias{exportGSEPD}
 \title{Re-emit the CSV table set from a GSEPDResult}
 \usage{
-exportGSEPD(result, dir)
+exportGSEPD(result, dir, sigfig = "config")
 }
 \arguments{
   \item{result}{a \code{\linkS4class{GSEPDResult}}}
   \item{dir}{target folder, created if absent; chosen explicitly by the user}
+  \item{sigfig}{digits used for the emitted files. \code{"config"} (default) applies the run's \code{CSV_SIGFIG} per table (the same rendering as the pipeline's own OUT/ files); \code{NULL} writes full double precision; a number overrides for the stats tables (the 3-digit projection/gene tables keep their convention).}
 }
 \value{the named character vector of written paths, invisibly}
 \description{

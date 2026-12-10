@@ -8,6 +8,17 @@ CHANGES IN VERSION 1.48
    OUT behavior remains fully functional for at least one release cycle
    after this notice before its default changes.
 
+ - NEW: CSV files are rendered at 6 significant digits (GSEPD_INIT's
+   CSV_SIGFIG; NULL restores legacy full-precision files). The projection
+   and gene tables (.Alpha, .Beta, .HMG1/2, .GO2) keep the long-standing
+   3-digit convention. Rounding affects file rendering only: pipeline
+   internals and GSEPDResult tables stay full precision, and files no
+   longer feed back into downstream computations.
+
+ - NEW: GSEPD_Process(G, value = "result") returns the GSEPDResult object
+   directly; post-run functions accept the object in place of the config
+   list. The default (value = "config") is unchanged in this cycle.
+
 CHANGES IN VERSION 1.27
 --------------------------
 

@@ -5,7 +5,7 @@
 
 setClass("GSEPDResult",
   representation(config   = "list",     # the GSEPD config list as-is
-                 tables   = "list",     # named data.frames, one per CSV
+                 tables   = "list",     # named data.frames, one per CSV (full precision)
                  created  = "POSIXct",
                  versions = "list"))   # package versions at collection time
 
@@ -45,12 +45,20 @@ GSEPD_ResultFiles <- function(G, folder = G$Output_Folder) {
 # collect tables from a completed G (after GSEPD_Process)
 GSEPD_Result <- function(G) {
   files <- GSEPD_ResultFiles(G)
-  if (!file.exists(files[["de"]]))
+  if (!hasGSEPD(G, "de", files[["de"]]))
     stop("GSEPD_Result needs a completed GSEPD_Process run (no DE results file yet)")
   tables <- list()
   missing <- character(0)
+  # stash is keyed with Result-family names (go_up / hmg1 / counts...)
+  mem <- if (!is.null(G$mem)) G$mem[names(files)] else list()
   for (nm in names(files)) {
     f <- files[[nm]]
+    if (!is.null(mem[[nm]])) {
+      tables[[nm]] <- mem[[nm]]
+      if (nm %in% c("annote", "annote_filter"))
+        colnames(tables[[nm]]) <- AnnoteColumns(G)  # restore verbatim header
+      next                                          # full precision, in-run
+    }
     if (!file.exists(f)) { missing <- c(missing, nm); tables[[nm]] <- NULL; next }
     if (nm %in% c("annote", "annote_filter")) {
       # written with row.names=FALSE and a custom header line
@@ -95,12 +103,16 @@ setMethod("show", "GSEPDResult", function(object) {
 
 ## ---- explicit file emission (the other half of the switch) ----
 # rewrites the CSV set from the object into dir; plots are not part of this.
-exportGSEPD <- function(result, dir) {
+exportGSEPD <- function(result, dir, sigfig = "config") {
   G <- resultConfig(result)
   files <- GSEPD_ResultFiles(G, folder = dir)
   if (!dir.exists(dir)) dir.create(dir, recursive = TRUE)
   for (nm in names(result@tables)) {
-    df <- result@tables[[nm]]
+    # per-table digits (TF-4 map); NULL = full precision; a number = override
+    sf <- if (identical(sigfig, "config")) csvSigfig(G, nm)
+          else if (is.null(sigfig)) NULL
+          else csvSigfig(list(CSV_SIGFIG = sigfig), nm)
+    df <- roundSignif(result@tables[[nm]], sf)   # files = presentation layer
     if (nm %in% c("annote", "annote_filter")) {
       write.table(df, files[[nm]], row.names = FALSE, sep = ",",
                   col.names = names(df))   # custom header round-trips via names

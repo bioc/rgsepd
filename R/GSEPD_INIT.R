@@ -2,7 +2,8 @@
 GSEPD_INIT <- function( Output_Folder="OUT" ,finalCounts=NULL, sampleMeta=NULL,
                         DESeqDataSet = NULL, renormalize=TRUE, vstBlind=TRUE,
                         COLORS = c("green", "gray", "red"),
-                        C2T = "x", write_files = TRUE ){
+                        C2T = "x", write_files = TRUE,
+                        CSV_SIGFIG = 6 ){
   
   GSEPD=list(); #master object antipattern
   
@@ -40,6 +41,9 @@ GSEPD_INIT <- function( Output_Folder="OUT" ,finalCounts=NULL, sampleMeta=NULL,
   
   
   GSEPD$write_files = write_files
+  GSEPD$CSV_SIGFIG = CSV_SIGFIG   # significant digits for CSV output;
+                                  # NULL keeps full double precision (legacy)
+  GSEPD$mem <- list()             # full-precision tables of this run (TF-4)
   if(write_files){
     # canonicalize once, so Windows-style or relative input ("C:\\out", "./x")
     # never gets mixed with constructed separators
