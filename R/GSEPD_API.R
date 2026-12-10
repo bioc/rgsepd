@@ -40,6 +40,8 @@ GSEPD_ChangeOutput <- function(GSEPD, newFolder){
 }
 
 GSEPD_PullDEG <- function(GSEPD, PTHRESH){
+  GSEPD <- .as_config(GSEPD)   # 2c: accepts GSEPDResult too
+
   INF<-DESEQ_RFile(GSEPD)
   if(file.exists(INF)){
     DE.data<-read.csv(INF,as.is=TRUE,header=TRUE)

@@ -1,5 +1,7 @@
 
 GSEPD_DEGHeatmap <- function(G){
+  G <- .as_config(G)   # 2c: accepts GSEPDResult too
+
   
   if(!(G$LIMIT$HARD)) { #if the limit is not hard, move it around
     #refilter from full dataset:

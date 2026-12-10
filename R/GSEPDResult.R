@@ -67,6 +67,9 @@ GSEPD_Result <- function(G) {
       created = Sys.time(), versions = .rgsepdVersions())
 }
 
+# accept either a classic config list or a GSEPDResult (2c):
+.as_config <- function(x) if (is(x, "GSEPDResult")) x@config else x
+
 ## ---- accessors ----
 resultTables <- function(x) x@tables
 resultTable  <- function(x, name) {

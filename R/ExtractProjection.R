@@ -2,6 +2,8 @@
 
 
 ExtractProjection <- function(GSEPD, txids, DRAWING=FALSE, GN=c(1,2), PRINTING=FALSE, plotTitle="") {
+  GSEPD <- .as_config(GSEPD)   # 2c: accepts GSEPDResult too
+
   
   
   # comparison group sample IDs:

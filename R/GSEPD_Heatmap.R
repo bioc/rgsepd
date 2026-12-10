@@ -6,7 +6,8 @@
 #version 0.99.7 adding some error handling November2014-KStamm
 
 
-GSEPD_Heatmap <- function(G,genes,cap_range=3,cellnote="log10"){
+GSEPD_Heatmap <- function(G,genes,cap_range=3,cellnote="log10"){ 
+  G <- .as_config(G)   # 2c: accepts GSEPDResult too
   
   G<-GSEPD_CheckCounts(G) #have to have finished GSEPD_Process() before we can use it
   

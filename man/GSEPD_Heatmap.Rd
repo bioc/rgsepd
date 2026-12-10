@@ -11,7 +11,7 @@ GSEPD_Heatmap(G,genes,cap_range=3,cellnote="log10")
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
-  \item{G}{The GSEPD parameter object. Must be post Process.}
+  \item{G}{the master list from \code{\link{GSEPD_INIT}}/\code{\link{GSEPD_Process}}, or a \code{\linkS4class{GSEPDResult}}}
   \item{genes}{rownames of finalCounts, usually isoform ID#s.}
   \item{cap_range}{z-score of most extreme color}
   \item{cellnote}{display the log10 values in each cell. No other options are supported.}

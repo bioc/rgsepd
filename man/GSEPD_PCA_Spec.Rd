@@ -8,8 +8,7 @@ GSEPD_PCA_Spec(GSEPD, GOT, MDATA = NULL, customColors=FALSE)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
-  \item{GSEPD}{
-The master GSEPD object, post-processed.}
+  \item{GSEPD}{the master list from \code{\link{GSEPD_INIT}}/\code{\link{GSEPD_Process}}, or a \code{\linkS4class{GSEPDResult}}}
   \item{GOT}{
 The GO-Term you'd like to specifically analyse. It should be found in the .MERGE file.}
   \item{MDATA}{

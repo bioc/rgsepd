@@ -3,7 +3,9 @@
 #assuming you have a finalCounts matrix with 'samples' columns
 #part of the rgsepd-0.3.3 package KStamm June 2014
 
-GSEPD_Process <- function(GSEPD){
+GSEPD_Process <- function(GSEPD, value = c("config", "result")){
+  value <- match.arg(value)
+  GSEPD <- .as_config(GSEPD)
   
   if(is.null(GSEPD$Conditions))
     stop("Must specify conditions to test with GSEPD_ChangeConditions before GSEPD_Process")
@@ -70,6 +72,7 @@ GSEPD_Process <- function(GSEPD){
   GSEPD$result <- GSEPD_Result(GSEPD)   # always available in memory (TF-3)
   if(!GSEPD$QUIET) message("All Done!")
   #finally return
+  if(value == "result") return(GSEPD$result)   # opt-in object return (2c)
   GSEPD
 }
 

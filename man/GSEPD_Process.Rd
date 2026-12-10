@@ -5,10 +5,11 @@
 Processing}
 \description{Primary interface, use this function to kick off the pipeline.}
 \usage{
-GSEPD_Process(GSEPD)
+GSEPD_Process(GSEPD, value = c("config", "result"))
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
+  \item{value}{Which to return: \code{"config"} (default today) returns the master list exactly as before, now including the attached \code{result} object; \code{"result"} returns the \code{\linkS4class{GSEPDResult}} itself. The default will flip to \code{"result"} in a future release (deprecation schedule in the NEWS file).}
   \item{GSEPD}{
 The initialized GSEPD master object to operate on.}
 }

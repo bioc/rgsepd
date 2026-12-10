@@ -11,9 +11,7 @@
  GSEPD_DEGHeatmap(G)
 }
 \arguments{
-  \item{G}{
-  The GSEPD master object carries sample information and gene expression data. It should have already run Process() to be eligible.  Parameters regarding differential expression limits are set within the G$LIMIT list object. 
- }
+  \item{G}{the master list from \code{\link{GSEPD_INIT}}/\code{\link{GSEPD_Process}}, or a \code{\linkS4class{GSEPDResult}}}
 }
 \details{
  After GSEPD_Process() has created differential expression tables with known filenames, this function can read those tables and make heatmap plots for a subset of genes.  We use the N most significant genes, specified by the \code{MAX_Genes_for_Heatmap} parameter of the passed GSEPD object.

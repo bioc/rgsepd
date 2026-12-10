@@ -11,7 +11,7 @@ ExtractProjection(GSEPD, txids, DRAWING=FALSE, GN=c(1,2), PRINTING=FALSE, plotTi
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
-  \item{GSEPD}{The GSEPD parameter object. Must be post-Process.}
+  \item{GSEPD}{the master list from \code{\link{GSEPD_INIT}}/\code{\link{GSEPD_Process}}, or a \code{\linkS4class{GSEPDResult}}}
   \item{txids}{The transcript IDs, generally REFSEQ identifiers corresponding to rows of the counts table for this a projection is desired. In normal usage these are based on a GO Term. }
   \item{DRAWING}{ Boolean flag to draw a plot of the projection.  }
   \item{GN}{ The gene numbers: which items of the 'txids' list are to be drawn. Only the first two are used. If Drawing=FALSE, this parameter is irrelevant.}

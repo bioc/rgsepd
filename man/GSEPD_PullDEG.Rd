@@ -9,8 +9,7 @@ GSEPD_PullDEG(GSEPD, PTHRESH)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
-  \item{GSEPD}{
-The master object should have been processed already such that differentially expressed genes are readily available.}
+  \item{GSEPD}{the master list from \code{\link{GSEPD_INIT}}/\code{\link{GSEPD_Process}}, or a \code{\linkS4class{GSEPDResult}}}
   \item{PTHRESH}{
 Specify the degree of stringency.}
 }

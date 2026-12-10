@@ -1,5 +1,7 @@
 
 GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
+  GSEPD <- .as_config(GSEPD)   # 2c: accepts GSEPDResult too
+
   # customColors is a flag to use the sampleMeta$CustomColor rather than the Condition.
   
   sampleMeta<- GSEPD$sampleMeta
@@ -143,6 +145,8 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
 
 
 GSEPD_PCA_Spec <- function(GSEPD, GOT, MDATA=NULL, customColors=FALSE){
+  GSEPD <- .as_config(GSEPD)   # 2c: accepts GSEPDResult too
+
   
   sampleMeta<- GSEPD$sampleMeta
   Condition<- GSEPD$Conditions

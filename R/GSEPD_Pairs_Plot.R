@@ -1,5 +1,7 @@
 
 GSEPD_Pairs_Plot <- function(GSEPD, txIDs, GO_Term, GO_P, Seg_P){
+  GSEPD <- .as_config(GSEPD)   # 2c: accepts GSEPDResult too
+
   
   fc <- GSEPD$normCounts[txIDs,]
   rownames(fc) <- DisplayName(txIDs)

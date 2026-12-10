@@ -8,8 +8,7 @@ GSEPD_PCA_Plot(GSEPD, customColors=FALSE)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
-  \item{GSEPD}{
-The master object, it should have already been run through GSEPD_Process().}
+  \item{GSEPD}{the master list from \code{\link{GSEPD_INIT}}/\code{\link{GSEPD_Process}}, or a \code{\linkS4class{GSEPDResult}}}
   \item{customColors}{
 a boolean value, when FALSE, default behavior is to color points to match the test conditions. When TRUE, use sampleMeta$CustomColor column for a sample-by-sample user specification. This behavior disables the built-in legend. }
 }
