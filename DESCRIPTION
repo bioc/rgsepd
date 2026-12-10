@@ -2,7 +2,7 @@ Package: rgsepd
 Type: Package
 Title: Gene Set Enrichment / Projection Displays
 Version: 1.47.0
-Date: 2022-03-22
+Date: 2026-12-10
 Authors@R: person(given = "Karl", family = "Stamm",
                   email = "karl.stamm@gmail.com", role = c("aut", "cre"))
 Description: R/GSEPD is a bioinformatics package for R to help
