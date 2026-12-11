@@ -35,6 +35,22 @@ CHANGES IN VERSION 1.48
    "cannot open the connection". It now warns, skips the GSEPD.HMA
    merge, and returns the differential expression tables.
 
+ - BUG FIX: the segregation resampling in Resampled_Significance.k now applies each
+   random label through the comparison's sample list (SOI) instead of handing the bare
+   mask to Contingency_Matrix. Contingency_Matrix spans every sample of the experiment,
+   so R recycled the shorter mask across it by position: on the vignette data (16 samples,
+   A x 4 vs B x 8) mask entries 5-8 reached only the 4 out-of-comparison samples and
+   entries 1-4 each drove an adipose and a skeletal_muscle sample together, so 4096 masks
+   collapsed to 256 labelings of the comparison. Enumerating all 4096 masks, that null is
+   narrower than a comparison-only null (mean V .033 vs .081, max .274 vs 1.000), which
+   sets a p-value floor of .0078 where the comparison-only null gives .100 for the same
+   observed Validity. R (>= 4.7) warns 'object length is not a multiple of subscript
+   length' during the old recycling, which is what broke the devel vignette build.
+   Observed Validity is unchanged: it comes from the kmeans split, indexed by sample name.
+   SOI inputs are now guarded (must name columns of the normalized counts, no more samples
+   than that table has columns, and no sample listed twice) and the shape is pinned by
+   tests/testthat/test-resample-mask.R.
+
  - AI Disclosure: new work is assisted by LLM, Qwen3.8 offline local 
    open-weight with Opencode and Turnstone and Strata. Human reviewed 
    and guided, but heavily bot authored tests and code refactoring.

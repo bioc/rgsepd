@@ -49,6 +49,15 @@ VMeasure <- function(A, beta=1){
 #SOI is subject names; columns of the counts table.
 
 Resampled_Significance.k<- function(GSEPD, ROI, SOI) {
+  #SOI must name the normalized counts' columns: the samples the projection was built
+  #on. A short SOI (a projection over part of the comparison) is legitimate, so only
+  #the shape is asserted.
+  if(!all(SOI %in% colnames(GSEPD$normCounts)))
+    stop("Resampled_Significance: SOI must name columns of the normalized counts.")
+  if(length(SOI) > ncol(GSEPD$normCounts))
+    stop("Resampled_Significance: SOI holds more samples than the counts table has columns.")
+  if(anyDuplicated(SOI))
+    stop("Resampled_Significance: SOI lists the same sample more than once.")
   D<-GSEPD$normCounts[ROI,SOI]
   
   #scale induces a NaN if var==0
@@ -76,15 +85,27 @@ Resampled_Significance.k<- function(GSEPD, ROI, SOI) {
   sample_rate <- length(S1)/lSOI
   Stepcount = pmax(round((1/GSEPD$Segregation_Precision)),2)
   if(TS < 1){
+    #RB is one random label per comparison sample: length(SOI) draws, SOI being the A+B
+    #sample list of the projection. Labels must be applied through SOI, not through the
+    #whole experiment: Contingency_Matrix spans every sample, and R recycles a short mask
+    #across it by position (it warns "object length is not a multiple of subscript
+    #length"). That recycling is not harmless - enumerated over all 2^12 masks on the
+    #vignette data (16 samples, comparison A x4 vs B x8): mask entries 5-8 reach only the
+    #4 out-of-comparison samples, and entries 1-4 each drive an adipose and a
+    #skeletal_muscle sample together, so only 256 of 4096 masks are distinct labelings of
+    #the comparison and each is drawn 16 times. The null gets narrower (mean V .033 vs
+    #.081, max .274 vs 1.000) and the p-value floor drops to 32/4096 = .0078 against
+    #.100 for the comparison-only null. Indexing by SOI is the intent; it leaves the
+    #observed Validity untouched (TS comes from the kmeans split via sample names).
     TS_Range <- unlist(lapply(1:Stepcount, function(i){
       RB <- runif(lSOI) < sample_rate
-      VMeasure(Contingency_Matrix(GSEPD,RB,!RB))
+      VMeasure(Contingency_Matrix(GSEPD, SOI[RB], SOI[!RB]))
     }))
     PV<- mean( TS_Range >= TS )
     if(PV>0 && PV<0.50){ #some were better? let's go for more precision:
       TSR2 <- unlist(lapply(1:Stepcount, function(i){
         RB<-runif(lSOI) < sample_rate
-        VMeasure(Contingency_Matrix(GSEPD,RB,!RB))
+        VMeasure(Contingency_Matrix(GSEPD, SOI[RB], SOI[!RB]))
       }))
       TS_Range=c(TS_Range,TSR2)
       PV<- mean( TS_Range >= TS )
@@ -92,7 +113,7 @@ Resampled_Significance.k<- function(GSEPD, ROI, SOI) {
       if(PV>0.01 && PV<0.10){ # let's go for more precision:
         TSR2 <- unlist(lapply(1:(2*Stepcount), function(i){
           RB<-runif(lSOI) < sample_rate
-          VMeasure(Contingency_Matrix(GSEPD,RB,!RB))
+          VMeasure(Contingency_Matrix(GSEPD, SOI[RB], SOI[!RB]))
         }))
         TS_Range=c(TS_Range,TSR2)
         PV<- mean( TS_Range >= TS )
