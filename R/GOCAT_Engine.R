@@ -6,6 +6,7 @@
 
 GSEPD_ProjectionProcessor <- function(GSEPD) {
   
+  to_device <- .to_device(GSEPD) # summary heatmaps go to the caller's device in user-plot mode
   GSEPD <- GSEPD_CheckCounts(GSEPD) # make sure normCounts is calculated!
   finalCounts <- GSEPD$normCounts
   C2T <- GSEPD$C2T
@@ -49,6 +50,9 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
   cats = setdiff(cats, names(tcats)[tcats<GSEPD$MinGenesInSet | tcats>GSEPD$MaxGenesInSet]  ) 
 
   if(length(cats)>1) {
+    # SCA.GSEPD is a multi-page summary (one page per GO-term pair), so it stays a
+    # PDF file; on the caller's device the single-view figures are
+    # GSEPD_Projection_Plot(), GSEPD_PCA_Spec() and GSEPD_Pairs_Plot().
     outfile=file.path(GSEPD$Output_Folder, paste0("SCA.GSEPD.",C2T[1],".",C2T[2],".pdf"))
     Message_Generate(outfile)
     pdf(outfile)
@@ -120,6 +124,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
         if(deg_ngenes >= 2 && deg_ngenes <= 10){# only on those sets with a decent number of genes
           GSEPD_Pairs_Plot(GSEPD, M.data$REFSEQ[roi], GONames[i], GOPs[i], Segregation_PV[i])
         }
+        # per-geneset scatter file; on the caller's device this is GSEPD_PCA_Spec()
         pdf(file.path(GSEPD$Output_SCGO, paste0("Scatter.",C2T[1],".",C2T[2],".GO",substring(cats[i],4),".pdf")))
           GSEPD_PCA_Spec(GSEPD=GSEPD,GOT=cats[i],MDATA=M.data)
           title(sub=sprintf("%d Genes / %d Samples / GOSeq p=%f / segregation p=%f",deg_ngenes, ncol(finalCounts), GOPs[i], Segregation_PV[i]))
@@ -130,7 +135,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     #we'll use the combination to choose great sets
     GO_SumPs <- GOPs + Segregation_PV
     
-    Message_Generate(GSEPD_HMA_File(GSEPD))
+    if(!to_device) Message_Generate(GSEPD_HMA_File(GSEPD))
    
     if(length(G1)>1 && nrow(OM)>1)
       OM.A1 <- apply(OM[,G1], 1, mean)-min(OM)+1
@@ -188,14 +193,15 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
                                            GSEPD$COLORS[2]))
       } ; rm(sMdata)
       
-      pdf(GSEPD_HMA_File(GSEPD), height=6+length(sr)/7, width=6+ncol(zOM)*0.33)
+      .fig_open(GSEPD_HMA_File(GSEPD), to_device,
+                height=6+length(sr)/7, width=6+ncol(zOM)*0.33)
       heatmap.2(zOM[sr,], labRow=GONames[sr],
             scale="none", trace="none", margins=c(10,35),
             cexRow=1.25, labCol=ColumnLabels, cellnote=cellnote[sr,],
             notecex=3, notecol="white",
             ColSideColors=ColLabelColors, RowSideColors=RowLabelColors,
             col=GSEPD$COLORFUNCTION);
-      dev.off()
+      .fig_close(to_device)
       
       #then plot HMG#####
       #it's overlaying the zOM
@@ -206,13 +212,14 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
       zOM[G2OM < 0.45] <- 0.65 # dark red
       zOM[G2OM < (0.45*(2/3)) ] <- 1 # bright red
                    
-      pdf(GSEPD_HMG_File(GSEPD), height=6+length(sr)/7, width=6+ncol(zOM)*0.33)
+      .fig_open(GSEPD_HMG_File(GSEPD), to_device,
+                height=6+length(sr)/7, width=6+ncol(zOM)*0.33)
       heatmap.2(zOM[sr,], labRow=GONames[sr],
                 scale="none", trace="none", margins=c(10,35),
                 cexRow=1.25,labCol=ColumnLabels,
                 ColSideColors=ColLabelColors, RowSideColors=RowLabelColors,
                 col=GSEPD$COLORFUNCTION);
-      dev.off()
+      .fig_close(to_device)
       
     }else{
       warning("Not generating HMA/HMG files:  <2 significant rows. See your GOSEQ and Segregation tables for details.")
@@ -223,6 +230,8 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
       thisDEG=subset(M.data, M.data$category==cats[j])
       if( nrow(thisDEG) >= GSEPD$MinGenesInSet ) { 
 #thought this would be taken care of above, but the GO term whitelist could create entries with invalid gene counts.
+        # per-geneset projection pages file; on the caller's device this is
+        # GSEPD_Projection_Plot(res, GO_Term, page)
         pdf(file.path(GSEPD$Output_SCGO, paste0("GSEPD.", C2T[1],".",C2T[2],".GO",substring(cats[j],4),".pdf")))
         nGenes=length(unique(thisDEG$REFSEQ))
         if(nGenes>1){

@@ -16,7 +16,9 @@ Optionally, pass in the .MERGE dataset, if missing, we'll try to read the alread
   \item{customColors}{
 a boolean value, when FALSE, default behavior is to color points to match the test conditions. When TRUE, use sampleMeta$CustomColor column for a sample-by-sample user specification. This behavior disables the built-in legend. }
 }
-\value{ No return value. Generates files.}
+\value{ No return value. The figure is drawn on the graphics device that is
+current when you call it: no device is opened and no file is written, so call
+\code{png()}, \code{pdf()} or use the graphics pane first.}
 \note{
 This function uses either princomp() or prcomp() as neccesary, depending on sample count vs gene count.}
 \examples{

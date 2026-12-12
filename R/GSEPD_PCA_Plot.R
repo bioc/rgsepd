@@ -1,5 +1,6 @@
 
 GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
+  to_device <- .to_device(GSEPD) # GSEPDResult: paint on the caller's device
   GSEPD <- .as_config(GSEPD)   # 2c: accepts GSEPDResult too
 
   # customColors is a flag to use the sampleMeta$CustomColor rather than the Condition.
@@ -56,8 +57,8 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
   lbs=unlist(lapply(seq_len(ncol(sfc)),function(i){sampleMeta$SHORTNAME[sampleMeta$Sample==colnames(sfc)[i]]}))
   dims=c("PC1","PC2")
   outfilename=file.path(GSEPD$Output_Folder, sprintf("GSEPD.PCA_AG.%s.%s.pdf",GSEPD$C2T[1],GSEPD$C2T[2]))
-  Message_Generate(outfilename)
-  pdf(outfilename,width=6,height=6)
+  if(!to_device) Message_Generate(outfilename)
+  .fig_open(outfilename, to_device, width=6, height=6)
     plot(pc.md$rotation[,dims], xlab="", ylab="", col=cols, pch=pchs)
     x=pc.md$rotation[,dims[1]]
     y=pc.md$rotation[,dims[2]]
@@ -80,7 +81,7 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
         legend(GSEPD$PCA_LEGEND,legend=c(Condition,"Other"), pch=c(1,2,3), col=c(COLORS[c(1,3)],1))   
     }
     title(main=paste("PCA over",nrow(sfc),"transcripts"))
-  dev.off();
+  .fig_close(to_device)
   
   if(hasGSEPD(GSEPD,"de",DESEQ_RFile(GSEPD))){
     DE.data<-readGSEPD(GSEPD,"de",DESEQ_RFile(GSEPD),as.is=TRUE,header=TRUE)
@@ -114,8 +115,8 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
 
     pc.md<-prcomp(sfc)
     outfilename=file.path(GSEPD$Output_Folder, sprintf("GSEPD.PCA_DEG.%s.%s.pdf",GSEPD$C2T[1],GSEPD$C2T[2]))
-    Message_Generate(outfilename)
-    pdf(outfilename,width=6,height=6)
+    if(!to_device) Message_Generate(outfilename)
+    .fig_open(outfilename, to_device, width=6, height=6)
       plot(pc.md$rotation[,dims], xlab="", ylab="", col=cols, pch=pchs)
       x=pc.md$rotation[,dims[1]]
       y=pc.md$rotation[,dims[2]]
@@ -138,7 +139,7 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
         legend(GSEPD$PCA_LEGEND,legend=c(Condition,"Other"), pch=c(1,2,3), col=c(COLORS[c(1,3)],1))   
       }
       title(main=paste("PCA over",nrow(sfc),"transcripts"))
-    dev.off();
+    .fig_close(to_device)
   }
 }
 

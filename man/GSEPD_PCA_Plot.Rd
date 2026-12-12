@@ -12,7 +12,11 @@ GSEPD_PCA_Plot(GSEPD, customColors=FALSE)
   \item{customColors}{
 a boolean value, when FALSE, default behavior is to color points to match the test conditions. When TRUE, use sampleMeta$CustomColor column for a sample-by-sample user specification. This behavior disables the built-in legend. }
 }
-\value{ No return value. Generates files.}
+\value{ No return value. Given a config list, the two PDFs are written into the
+run's output folder (the PCA of all genes, and of the differentially expressed
+genes). Given a \code{\linkS4class{GSEPDResult}}, no device is opened and no file
+is written: both figures land on the graphics device that is current when you
+call it, one page each, so you choose the device, the size and the format.}
 
 
 \examples{

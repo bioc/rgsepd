@@ -78,6 +78,12 @@ GSEPD_Result <- function(G) {
 # accept either a classic config list or a GSEPDResult (2c):
 .as_config <- function(x) if (is(x, "GSEPDResult")) x@config else x
 
+# The class of the first argument selects the figure mode: a config list keeps the
+# pipeline's file mode (the package writes its PDFs as it always has), while a
+# GSEPDResult in hand means the caller owns the graphics device and the package
+# opens none - it paints on whatever device is current (see .fig_open).
+.to_device <- function(x) is(x, "GSEPDResult")
+
 ## ---- accessors ----
 resultTables <- function(x) x@tables
 resultTable  <- function(x, name) {

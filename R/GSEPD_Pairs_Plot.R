@@ -1,5 +1,6 @@
 
 GSEPD_Pairs_Plot <- function(GSEPD, txIDs, GO_Term, GO_P, Seg_P){
+  to_device <- .to_device(GSEPD) # given a gene set explicitly: draw on the caller's device
   GSEPD <- .as_config(GSEPD)   # 2c: accepts GSEPDResult too
 
   
@@ -19,11 +20,11 @@ GSEPD_Pairs_Plot <- function(GSEPD, txIDs, GO_Term, GO_P, Seg_P){
   pchs[as.character(GSEPD$sampleMeta$Condition)==GSEPD$Conditions[2]]=2
   
   square_dimension = length(txIDs)*1.55+2
-  pdf(outfile, width = square_dimension, height = square_dimension)
+  .fig_open(outfile, to_device, width = square_dimension, height = square_dimension)
   pairs( t(fc) , main=GO_Term,
         sub=sprintf("%d Genes / %d Samples / GOSeq p=%f / segregation p=%f",length(txIDs), ncol(fc), GO_P, Seg_P),
         pch=pchs, col=cols)
-  dev.off();
+  .fig_close(to_device)
   
 }
 

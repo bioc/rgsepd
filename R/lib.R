@@ -201,6 +201,20 @@ Message_Generate <- function(filename,overwrite=TRUE){
   }
 }
 
+# Graphics devices are userland: in file mode the package opens the named PDF for
+# one figure, exactly as it always has; in user-plot mode (a GSEPDResult in hand,
+# see .to_device) it opens nothing and the drawing below lands on the device the
+# caller has current. Call as a pair: .fig_open() then the drawing code, then
+# .fig_close(). Only pipeline summary figures are drawn on device; per-geneset
+# and small-variant figures stay PDF files.
+.fig_open <- function(file, to_device, width = NULL, height = NULL) {
+  if (to_device) return(invisible(NULL))
+  if (is.null(width)) pdf(file) else pdf(file, width = width, height = height)
+  invisible(NULL)
+}
+
+.fig_close <- function(to_device) if (!to_device) dev.off()
+
 #Restrict elements of x to be between two numbers. 
 cap<-function(x,L,H){x[x>H]=H;x[x<L]=L;x}
 
@@ -360,7 +374,9 @@ AnnotateTable.GO <- function(G){
   names(DEG.up) <- sdata$ENTREZ;
   names(DEG.dn) <- sdata$ENTREZ;
   
-  pdf(plotFile)
+  # pipeline QC: this diagnostic is a PDF file under Output_Folder, never on the
+  # caller's device (GSEPD_Process always passes a config list)
+  .fig_open(plotFile, FALSE)
   pwf <- nullp(DEG, G$GOSEQ$genome, G$GOSEQ$system)
   #rownames(pwf)<-sdata$REFSEQ # we're calling goseq() with gene system 'refGene'
   #error. 
@@ -385,7 +401,7 @@ AnnotateTable.GO <- function(G){
    }else{
     GO.wall.Dn <- GO.wall[FALSE,]
    }
-  dev.off();
+  .fig_close(FALSE);
   
   ## here's a good place to send a warning if some whitelisted GO terms are not available
   igo <- setdiff(G$Force_GO_Include, "GO:0000000")

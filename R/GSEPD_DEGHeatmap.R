@@ -1,5 +1,6 @@
 
 GSEPD_DEGHeatmap <- function(G){
+  to_device <- .to_device(G) # GSEPDResult: paint the primary heatmap on the caller's device
   G <- .as_config(G)   # 2c: accepts GSEPDResult too
 
   
@@ -35,7 +36,7 @@ GSEPD_DEGHeatmap <- function(G){
   ROI=sdata$REFSEQ[DEG==1]
   
   plotFile=file.path(G$Output_Folder, sprintf("HM.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
-  Message_Generate(plotFile) #let the user know how we're busy
+  if(!to_device) Message_Generate(plotFile) #let the user know how we're busy
   if(length(ROI)<2){
     warning("Can't make heatmaps of less than 2 rows. Check your DESEQ result Annote_Filter file.")
     return();
@@ -66,36 +67,42 @@ GSEPD_DEGHeatmap <- function(G){
   
   
   #primary, everyone, and large
-  pdf(plotFile,width=max(c(3.5,ncol(fc)*0.30))+1,height=max(c(2,sum(DEG)*0.2))+2)
+  .fig_open(plotFile, to_device,
+            width=max(c(3.5,ncol(fc)*0.30))+1, height=max(c(2,sum(DEG)*0.2))+2)
   heatmap.2(zData,  
             scale="none", trace="none", dendrogram="both", margins=c(10,10),
             cellnote=cellnote, notecol="black", notecex=0.75,labCol=ColumnLabels,
             ColSideColors=ColLabelColors, col=G$COLORFUNCTION)
-  dev.off()
-  
+  .fig_close(to_device)
+
+  if(!to_device){ # the small and compared-only variants stay PDF files
   plotFile=file.path(G$Output_Folder, sprintf("HM-.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
   #and a small one:
-  pdf(plotFile,width=max(c(4,ncol(fc)*0.22))+1,height=max(c(2,sum(DEG)*0.1))+2)
+  .fig_open(plotFile, to_device,
+            width=max(c(4,ncol(fc)*0.22))+1, height=max(c(2,sum(DEG)*0.1))+2)
   heatmap.2(zData,  labRow="", key=FALSE,  margins=c(10,10),
             scale="none", trace="none",dendrogram="none",labCol=ColumnLabels,
             ColSideColors=ColLabelColors, col=G$COLORFUNCTION)
-  dev.off()
+  .fig_close(to_device)
   
   COI <- (ColLabelColors != G$COLORS[2])
   
   plotFile <- file.path(G$Output_Folder, sprintf("HMS.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
-  pdf(plotFile,width=max(c(4,sum(COI)*0.30))+1,height=max(c(2,sum(DEG)*0.2))+2)
+  .fig_open(plotFile, to_device,
+            width=max(c(4,sum(COI)*0.30))+1, height=max(c(2,sum(DEG)*0.2))+2)
   heatmap.2(zData[,COI],  
             scale="none", trace="none", dendrogram="both", margins=c(10,10),
             cellnote=cellnote[,COI], notecol="black", notecex=0.75,labCol=ColumnLabels[COI],
             ColSideColors=ColLabelColors[COI], col=G$COLORFUNCTION)
-  dev.off()
+  .fig_close(to_device)
   
   plotFile=file.path(G$Output_Folder, sprintf("HMS-.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
-  pdf(plotFile,width=max(c(4,sum(COI)*0.22))+1,height=max(c(2,sum(DEG)*0.1))+2)
+  .fig_open(plotFile, to_device,
+            width=max(c(4,sum(COI)*0.22))+1, height=max(c(2,sum(DEG)*0.1))+2)
   heatmap.2(zData[,COI],  labRow="", key=FALSE,  margins=c(10,10),
             scale="none", trace="none",dendrogram="none",labCol=ColumnLabels[COI],
             ColSideColors=ColLabelColors[COI], col=G$COLORFUNCTION)
-  dev.off()
+  .fig_close(to_device)
+  }
 
 }
