@@ -23,7 +23,7 @@ test_that("GSEPD_Result collects every CSV table of a completed run", {
   expect_s4_class(res, "GSEPDResult")
   files <- GSEPD_ResultFiles(r$G)
   expect_setequal(names(resultTables(res)), names(files))
-  de <- deTable(res)
+  de <- resultTable(res, "de")
   expect_true(all(c("id", "log2FoldChange", "padj", "baseMean") %in% names(de)))
   expect_gt(nrow(de), 100)
   expect_named(resultVersions(res),

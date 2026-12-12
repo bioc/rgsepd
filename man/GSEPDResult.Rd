@@ -33,7 +33,7 @@ res <- new("GSEPDResult",
            created  = Sys.time(),
            versions = list(rgsepd = "1.47.0"))
 resultTables(res)
-deTable(res)
+resultTable(res, "de")
 }
 
 \seealso{\code{\link{GSEPD_Result}}, \code{\link{resultTables}}}

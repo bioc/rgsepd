@@ -43,5 +43,5 @@ test_that("a zero-enrichment run completes with its DE tables", {
   expect_s4_class(res, "GSEPDResult")
   expect_true(all(c("de", "go", "merge") %in% names(resultTables(res))))
   expect_false("hma" %in% names(resultTables(res)))
-  expect_equal(nrow(deTable(res)), nrow(resultTable(res, "counts")))
+  expect_equal(nrow(resultTable(res, "de")), nrow(resultTable(res, "counts")))
 })

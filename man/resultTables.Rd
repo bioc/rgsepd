@@ -23,16 +23,20 @@ projections(x)
 }
 \value{
   data.frames or lists: the requested tables (\code{resultTables} all,
-  \code{resultTable} one, \code{deTable} the DE results,
-  \code{goTables} the three GO tables, \code{projections} alpha, beta
-  and segregation p-values), the originating config, or the version stamp.
+  \code{resultTable} one), the originating config, or the version stamp.
+  \code{deTable}, \code{goTables} and \code{projections} are the internal
+  forms of \code{resultTable(x, "de")},
+  \code{resultTables(x)[c("go", "go_up", "go_down")} and
+  \code{resultTables(x)[c("alpha", "beta", "seg")]}.
 }
-\description{Read-only access to the parts of a GSEPDResult.}
+\description{Read-only access to the parts of a GSEPDResult. Only
+  \code{resultTables}, \code{resultTable} and \code{resultConfig} are
+  exported; the rest are documented here for reading the object.}
 
 \examples{
 res <- new("GSEPDResult", config = list(C2T = c("ax2","bx2"),
                                         Conditions = c("a","b")),
            tables = list(de = data.frame(id = "NM_1", padj = 0.05)),
            created = Sys.time(), versions = list(rgsepd = "1.47.0"))
-names(resultTables(res)); deTable(res)
+names(resultTables(res)); resultTable(res, "de")
 }

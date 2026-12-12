@@ -9,7 +9,7 @@ A completed small GSEPD run, for examples
 }
 \usage{data(BodymapMicroResult)}
 \format{
-  A \code{\linkS4class{GSEPDResult}} object: the run's configuration list, plus 15 full precision tables (\code{de}, \code{go}, \code{merge}, \code{alpha}, \code{beta}, \code{seg}, and the rest of \code{\link{GSEPD_ResultFiles}}).
+  A \code{\linkS4class{GSEPDResult}} object: the run's configuration list, plus 15 full precision tables (\code{de}, \code{go}, \code{merge}, \code{alpha}, \code{beta}, \code{seg}, and the rest of the run inventory).
 }
 \details{
   Built on the package test fixture with seed 42 under rgsepd 1.47.0 / DESeq2 1.54.1; the pipeline is stochastic (DESeq2 dispersion, goseq sampling), so a fresh run on the same data is reproducible only with the same seed and versions.
@@ -17,12 +17,12 @@ A completed small GSEPD run, for examples
   The stored configuration carries the relative output paths it was built with. Point it at a folder you own before calling anything that draws figures: \code{GSEPD_ChangeOutput(resultConfig(BodymapMicroResult), file.path(tempdir(), "GSEPD_Example"))}.
 }
 \value{
- A \code{\linkS4class{GSEPDResult}}; read its tables with \code{\link{resultTables}}, \code{\link{resultTable}}, \code{\link{deTable}} and \code{\link{projections}}.
+ A \code{\linkS4class{GSEPDResult}}; read its tables with \code{\link{resultTables}} (all of them) and \code{\link{resultTable}} (one, by name).
 }
 \examples{
 data(BodymapMicroResult)
 show(BodymapMicroResult)
 resultTables(BodymapMicroResult)
-head(deTable(BodymapMicroResult))
+head(resultTable(BodymapMicroResult, "de"))
 }
 \keyword{datasets}

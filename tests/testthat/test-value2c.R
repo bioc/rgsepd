@@ -22,7 +22,7 @@ test_that("value='result' returns a GSEPDResult with files still present", {
   # TF-4 contract: the file is the 6-sigfig rendering of the object's truth
   de_file <- read.csv("OUT/DESEQ.RES.adiposex4.bloodx4.csv",
                       row.names = 1, as.is = TRUE)
-  de_obj <- deTable(R)
+  de_obj <- resultTable(R, "de")
   expect_equal(names(de_file), names(de_obj))
   expect_equal(dim(de_file), dim(de_obj))
   num <- vapply(de_obj, is.numeric, logical(1))

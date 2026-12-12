@@ -31,7 +31,7 @@ No return value: generates a figure.
   data(BodymapMicroResult)  # a small completed run: BodymapMicro, adipose vs blood
   G <- GSEPD_ChangeOutput(resultConfig(BodymapMicroResult),
                           file.path(tempdir(), "GSEPD_Example"))
-  genes <- head(rownames(deTable(BodymapMicroResult)), 8)
+  genes <- head(rownames(resultTable(BodymapMicroResult, "de")), 8)
   GSEPD_Heatmap(G, genes=genes )
   
 }
