@@ -51,6 +51,33 @@ CHANGES IN VERSION 1.48
    than that table has columns, and no sample listed twice) and the shape is pinned by
    tests/testthat/test-resample-mask.R.
 
+ - NEW: figures follow your graphics device. Given a GSEPDResult, GSEPD_Heatmap,
+   GSEPD_PCA_Plot, GSEPD_DEGHeatmap and GSEPD_Pairs_Plot draw on the device that
+   is current when you call them: rgsepd opens no device and writes no figure
+   file. GSEPD_PCA_Spec already drew this way. The pipeline (a config list) keeps
+   writing its PDF files exactly as before, and the small heatmap variants
+   (HM-, HMS, HMS-), the SCA.GSEPD pair pages and the per-geneset SCGO pages
+   stay files - ask for those views with GSEPD_PCA_Spec and GSEPD_Projection_Plot.
+
+ - NEW: GSEPD_Projection_Plot(res, GO_Term, page) draws one gene set's
+   projection page, the figure the pipeline writes as a multipage
+   OUT/SCGO/GSEPD.*.pdf, on your own device.
+
+ - NEW: demo(GSEPD_UserPlots) walks through plotting on demand: a run with
+   write_files = FALSE, tables read from the object, figures into the pdf() and
+   png() files you opened, and exportGSEPD() when you want the run folder.
+
+ - DEPRECATION WARNING (planned): now that figures follow the user's device, the
+   write_files = TRUE default of GSEPD_INIT is on the same deprecation path
+   toward write_files = FALSE, so a run leaves nothing in your working directory
+   and files come from exportGSEPD(). The default is unchanged in this cycle;
+   write_files = FALSE is already available and tested.
+
+ - SMALL API NARROWING (user-visible): deTable, goTables, projections and
+   resultVersions are no longer exported; read tables with resultTables(x) and
+   resultTable(x, name). GSEPD_ResultFiles is internal (it stays documented, and
+   GSEPD_Process(value = "result") is the way to collect a run).
+
  - AI Disclosure: new work is assisted by LLM, Qwen3.8 offline local 
    open-weight with Opencode and Turnstone and Strata. Human reviewed 
    and guided, but heavily bot authored tests and code refactoring.
