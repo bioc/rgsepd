@@ -40,8 +40,8 @@ importFrom(SummarizedExperiment, colData)
 importFrom("grDevices", "colorRampPalette", "dev.off", "pdf", "png")
 importFrom("graphics", "hist", "legend", "lines", "mtext", "pairs",
              "plot", "points", "text", "title")
-importFrom("stats", "kmeans", "median", "prcomp", "relevel", "runif",
-             "sd", "setNames", "var")
+importFrom("stats", "kmeans", "median", "model.matrix", "prcomp",
+             "reformulate", "relevel", "runif", "sd", "setNames", "var")
 importFrom("stats", "p.adjust")
 importFrom("utils", "packageDescription", "read.csv", "write.csv",
              "write.table")
