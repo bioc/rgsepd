@@ -3,7 +3,7 @@ GSEPD_INIT <- function( Output_Folder="OUT" ,finalCounts=NULL, sampleMeta=NULL,
                         DESeqDataSet = NULL, renormalize=TRUE, vstBlind=TRUE,
                         COLORS = c("green", "gray", "red"),
                         C2T = "x", write_files = TRUE,
-                        CSV_SIGFIG = 6 ){
+                        CSV_SIGFIG = 6, batch = NULL ){
   
   GSEPD=list(); #master object antipattern
   
@@ -27,6 +27,22 @@ GSEPD_INIT <- function( Output_Folder="OUT" ,finalCounts=NULL, sampleMeta=NULL,
     }
   }
   
+  # TF-1: optional batch column name. When declared, GSEPD_Export_DESeq
+  # models it (design = ~ batch + Condition) instead of leaving the batch
+  # effect to confound the condition contrast.
+  if(!is.null(batch)){
+    if(!(batch %in% names(GSEPD$sampleMeta)))
+      stop(sprintf("batch column '%s' is not in sampleMeta (columns: %s)",
+                   batch, toString(names(GSEPD$sampleMeta))))
+  }else{
+    undeclared <- grep("^batch$", names(GSEPD$sampleMeta), ignore.case=TRUE, value=TRUE)
+    if(length(undeclared) > 0)
+      warning(sprintf(paste("sampleMeta has a batch-like column '%s' that will not be",
+                            "modeled; pass batch=\"%s\" to DESeq it out"),
+                      undeclared[1], undeclared[1]))
+  }
+  GSEPD$batch <- batch
+
   KeepRows<-rowSums(GSEPD$finalCounts)>0  & !is.na(rowSums(GSEPD$finalCounts))
   if(sum(KeepRows) < nrow(GSEPD$finalCounts))
      message(sprintf("Keeping rows with counts (%d of %d)",sum(KeepRows),length(KeepRows))) 

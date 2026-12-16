@@ -506,9 +506,19 @@ GSEPD_Export_DESeq<-function(G){
   rownames(colData)<-G$sampleMeta$Sample
   colData$Condition <- as.factor(colData$Condition)
   colData$Condition <- relevel(colData$Condition, G$Conditions[1])
+  design <- ~ Condition
+  if(!is.null(G$batch)){
+    colData[[G$batch]] <- as.factor(colData[[G$batch]])
+    design <- reformulate(c(G$batch, "Condition")) # coefficient of interest last
+    mm <- model.matrix(design, data = as.data.frame(colData))
+    if(qr(mm)$rank < ncol(mm))
+      stop(sprintf(paste("batch column '%s' is confounded with Condition: the design",
+                         "matrix is not full rank, so a condition effect cannot be",
+                         "separated from a batch effect"), G$batch))
+  }
   dds <- DESeqDataSetFromMatrix(countData = G$finalCounts,
                                 colData = colData,
-                                design = ~ Condition)
+                                design = design)
   return(dds)
 }
 

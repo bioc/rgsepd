@@ -78,6 +78,18 @@ CHANGES IN VERSION 1.48
    resultTable(x, name). GSEPD_ResultFiles is internal (it stays documented, and
    GSEPD_Process(value = "result") is the way to collect a run).
 
+ - NEW: optional batch column. GSEPD_INIT(..., batch = "<column>") models a
+   sample batch column in DESeq2 (design = ~ batch + Condition) so a batch
+   effect that is skewed with the comparison does not bias the differential
+   expression contrast. A fully confounded batch (one batch per condition)
+   is refused with a clear error; an undeclared column named Batch only
+   warns. Without batch, results are bit-identical to earlier versions.
+
+ - SPEED: the gene-name lookup caches (DisplayName, RefSeq_to_Name and
+   friends) are now built lazily, one table at a time, and the dictionary
+   build is vectorized: a first cold DisplayName call dropped from 3.7 s to
+   1.2 s, and only the mapping tables a caller actually uses get built.
+
  - AI Disclosure: new work is assisted by LLM, Qwen3.8 offline local 
    open-weight with Opencode and Turnstone and Strata. Human reviewed 
    and guided, but heavily bot authored tests and code refactoring.
