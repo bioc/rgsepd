@@ -116,6 +116,54 @@ GSEPD_PCA_Plot(res)                   # page 1: all genes, page 2: DEG only
 invisible(grDevices::dev.off())
 ```
 
+## Accounting for Batch Effects (optional)
+
+Batch modeling is optional. It matters when samples were prepared or
+sequenced in separate batches: if some samples were processed on a
+different day, genes that track the batch rather than the treatment may
+appear in the differential list, biased toward whichever condition is
+more represented in that batch. When the metadata records such a batch,
+its column can be named at initialization; DESeq2 then fits the design
+$\sim Batch + Condition$ and estimates the condition contrast while
+accounting for the batch. Downstream stages read the same differential
+table. The example adds an illustrative batch column to the shipped
+micro-dataset:
+
+```{r BatchDemo, results='hide', message=FALSE, warning=FALSE}
+data("BodymapMicro", package = "rgsepd")
+data("BodymapMicroMeta", package = "rgsepd")
+sm <- BodymapMicroMeta
+sm$Batch <- rep(c("day1", "day2"), 4)
+Gb <- GSEPD_INIT(finalCounts = BodymapMicro[, sm$Sample], sampleMeta = sm,
+                 batch = "Batch", write_files = FALSE)
+Gb <- GSEPD_ChangeConditions(Gb, c("adipose", "blood"))
+Gb <- GSEPD_Process(Gb)
+figpdf("Batch.PCA", 6, 6)                 # figures come from the run's object
+GSEPD_PCA_Plot(Gb$result)
+invisible(grDevices::dev.off())
+```
+
+The batch-adjusted object feeds the same plotting functions as any other
+run: Figure \ref{fig:BatchPCA} is the sample PCA of the corrected
+contrast, drawn as above.
+
+```{r BatchPCAfig, echo=FALSE, results='asis'}
+stopifnot(file.exists(file.path(FIGS, "Batch.PCA.pdf")))
+cat(paste0(
+  "\\begin{figure}[p]\n\\centering\n",
+  "\\includegraphics[width=0.6\\textwidth, page=1]{", FIGS, "/Batch.PCA.pdf}\n",
+  "\\caption{The Principle Components Analysis of All Genes from the batch-adjusted micro-dataset run of this section (adipose versus blood, illustrative batch column, design $\\sim$ Batch + Condition), drawn by \\texttt{GSEPD\\_PCA\\_Plot(Gb\\$result)} on a device the vignette opened. The tissue separation is carried by the condition contrast, estimated while accounting for the batch.}\n",
+  "\\label{fig:BatchPCA}\n\\end{figure}\n"))
+```
+
+Two safeguards prevent misuse. A metadata column named `Batch` that was
+not declared triggers a warning at initialization, because unmodeled
+confounding is otherwise silent. A batch nested within a condition---all
+samples of one condition coming from one batch---is rejected: the two
+effects are not statistically separable in that layout, and the package
+declines to fit an uninterpretable model. `demo(GSEPD_Batch)` illustrates
+both cases.
+
 # Results
 
 Several tables are computed from each run. When `GSEPD_Process` is invoked the pre-specified conditions are compared, or when `GSEPD_ProcessAll` is invoked, each condition is tested against all others.  For each comparison, the tables carry the comparison in their name: for a condition named ``A'' with $N$ samples, versus ``B'' with $M$ samples, `exportGSEPD` writes your normalized counts as `DESEQ.counts.AxN.BxM.csv`. If one of your conditions has the letter `x` in it, please change the delimiter with something like `G$C2T_Delimiter <- 'z'` or other unused character.

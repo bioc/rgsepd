@@ -76,7 +76,18 @@ test_that("declaring a column that is not in sampleMeta errors clearly", {
 })
 
 test_that("a fully confounded batch is refused with a clear error", {
-  G <- mk_g("Batch", kind = "confound")
+  sm <- mk_meta("confound")
+  G <- suppressWarnings(GSEPD_INIT(finalCounts = mk_counts(sm$Batch),
+                                   sampleMeta = sm, batch = "Batch",
+                                   write_files = FALSE))
+  # refused at the moment the contrast is declared, not deep inside the run
+  expect_error(GSEPD_ChangeConditions(G, c("ctrl", "trt")), "confound")
+})
+
+test_that("the export backstop refuses a batch nested by hand-editing", {
+  G <- mk_g("Batch", kind = "crossed")   # legal when declared
+  # user later rewrites the labels so batch nests inside condition
+  G$sampleMeta$Batch <- ifelse(G$sampleMeta$Condition == "ctrl", "b1", "b2")
   expect_error(rgsepd:::GSEPD_Export_DESeq(G), "confound")
 })
 

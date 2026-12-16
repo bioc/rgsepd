@@ -79,11 +79,13 @@ CHANGES IN VERSION 1.48
    GSEPD_Process(value = "result") is the way to collect a run).
 
  - NEW: optional batch column. GSEPD_INIT(..., batch = "<column>") models a
-   sample batch column in DESeq2 (design = ~ batch + Condition) so a batch
-   effect that is skewed with the comparison does not bias the differential
-   expression contrast. A fully confounded batch (one batch per condition)
+   sample batch column in DESeq2 (design = ~ batch + Condition), estimating
+   the differential expression contrast while accounting for that batch
+   effect. A fully confounded batch (one batch per condition)
    is refused with a clear error; an undeclared column named Batch only
-   warns. Without batch, results are bit-identical to earlier versions.
+   warns. Behavior without batch is unchanged from earlier versions.
+   See demo(GSEPD_Batch) and the vignette's 'Accounting for Batch Effects'
+   section.
 
  - SPEED: the gene-name lookup caches (DisplayName, RefSeq_to_Name and
    friends) are now built lazily, one table at a time, and the dictionary

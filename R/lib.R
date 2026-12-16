@@ -501,6 +501,15 @@ Check_Missing_ForcedGO <- function(go2, include_list){
 }
 
 
+.check_batch_confounded <- function(batch, condition, colname){
+  mm <- model.matrix(~ as.factor(batch) + as.factor(condition))
+  if (qr(mm)$rank < ncol(mm))
+    stop(sprintf(paste("batch column '%s' is confounded with Condition: the design",
+                       "matrix is not full rank, so a condition effect cannot be",
+                       "separated from a batch effect"), colname))
+}
+
+
 GSEPD_Export_DESeq<-function(G){
   colData<-G$sampleMeta
   rownames(colData)<-G$sampleMeta$Sample
@@ -510,11 +519,8 @@ GSEPD_Export_DESeq<-function(G){
   if(!is.null(G$batch)){
     colData[[G$batch]] <- as.factor(colData[[G$batch]])
     design <- reformulate(c(G$batch, "Condition")) # coefficient of interest last
-    mm <- model.matrix(design, data = as.data.frame(colData))
-    if(qr(mm)$rank < ncol(mm))
-      stop(sprintf(paste("batch column '%s' is confounded with Condition: the design",
-                         "matrix is not full rank, so a condition effect cannot be",
-                         "separated from a batch effect"), G$batch))
+    # normally ChangeConditions already refused this; backstop for hand-edited G
+    .check_batch_confounded(colData[[G$batch]], colData$Condition, G$batch)
   }
   dds <- DESeqDataSetFromMatrix(countData = G$finalCounts,
                                 colData = colData,

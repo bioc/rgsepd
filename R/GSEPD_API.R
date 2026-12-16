@@ -17,6 +17,9 @@ GSEPD_ChangeConditions <- function(GSEPD, newConditions){
   tconds <- table(samples_conds)
   conds <- paste(samples_conds, tconds[samples_conds], sep=GSEPD$C2T_Delimiter)
   GSEPD$Conditions <- sort(newConditions)
+  if(!is.null(GSEPD$batch))
+    .check_batch_confounded(GSEPD$sampleMeta[[GSEPD$batch]],
+                            GSEPD$sampleMeta$Condition, GSEPD$batch)
   GSEPD$C2T <- sort(unique( as.character(factor(conds)) ))
   GSEPD
 }
