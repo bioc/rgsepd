@@ -82,13 +82,14 @@ test_that("rep_len spells out exactly the recycling R does, and R warns about it
                    RB[((seq_along(m$con) - 1) %% length(m$SOI)) + 1])
   # and a short mask through a longer named vector is what R 4.7 warns on: 2 warnings per
   # permutation call (Con[RB] and Con[!RB]), 2800 per vignette run. Counted, not silenced:
-  # this is the warning the fix removes at its source.
+  # this is the warning the fix removes at its source. R < 4.7 recycles the same mapping
+  # but silently, so both behaviors are pinned (verified on 4.6.2 and 4.7, 2026-12-16).
   seen <- 0
   vals <- withCallingHandlers(
     c(m$con[RB], m$con[!RB]),
     warning = function(e) { if (grepl("multiple of subscript length", conditionMessage(e))) seen <<- seen + 1
                             invokeRestart("muffleWarning") })
-  expect_equal(seen, 2)
+  if (getRversion() >= "4.7") expect_equal(seen, 2) else expect_equal(seen, 0)
   expect_identical(vals, c(m$con[recycle(RB, length(m$con))], m$con[recycle(!RB, length(m$con))]))
 })
 
