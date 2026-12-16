@@ -36,10 +36,11 @@ GSEPD_INIT <- function( Output_Folder="OUT" ,finalCounts=NULL, sampleMeta=NULL,
                    batch, toString(names(GSEPD$sampleMeta))))
   }else{
     undeclared <- grep("^batch$", names(GSEPD$sampleMeta), ignore.case=TRUE, value=TRUE)
-    if(length(undeclared) > 0)
-      warning(sprintf(paste("sampleMeta has a batch-like column '%s' that will not be",
-                            "modeled; pass batch=\"%s\" to account for it"),
-                      undeclared[1], undeclared[1]))
+    if(length(undeclared) > 0){
+      batch_hint <- paste("sampleMeta has a batch-like column '%s' that will not be",
+                          "modeled; pass batch=\"%s\" to account for it")
+      warning(sprintf(batch_hint, undeclared[1], undeclared[1]))
+    }
   }
   GSEPD$batch <- batch
 

@@ -503,10 +503,12 @@ Check_Missing_ForcedGO <- function(go2, include_list){
 
 .check_batch_confounded <- function(batch, condition, colname){
   mm <- model.matrix(~ as.factor(batch) + as.factor(condition))
-  if (qr(mm)$rank < ncol(mm))
-    stop(sprintf(paste("batch column '%s' is confounded with Condition: the design",
-                       "matrix is not full rank, so a condition effect cannot be",
-                       "separated from a batch effect"), colname))
+  if (qr(mm)$rank < ncol(mm)){
+    confound_msg <- paste("batch column '%s' is confounded with Condition: the design",
+                          "matrix is not full rank, so a condition effect cannot be",
+                          "separated from a batch effect")
+    stop(sprintf(confound_msg, colname))
+  }
 }
 
 
