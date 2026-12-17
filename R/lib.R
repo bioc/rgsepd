@@ -396,16 +396,23 @@ AnnotateTable.GO <- function(G){
   # caller's device (GSEPD_Process always passes a config list)
   .fig_open(plotFile, FALSE)
   pwf <- nullp(DEG, G$GOSEQ$genome, G$GOSEQ$system)
+  # one genome-wide map, same default fetch.cats goseq() uses internally,
+  # reused for the three goseq legs and the GO2 reverse lookup below
+  test.cats = c("GO:CC", "GO:BP", "GO:MF")
+  gene2cat = getgo(rownames(pwf), G$GOSEQ$genome, G$GOSEQ$system, fetch.cats = test.cats)
+  names(gene2cat) = rownames(pwf)
+  cat2gene = reverseMap(gene2cat)
+  gene2cat = reverseMap(cat2gene)
   #rownames(pwf)<-sdata$REFSEQ # we're calling goseq() with gene system 'refGene'
   #error. 
   GO.wall <- goseq(pwf, G$GOSEQ$genome,
-   id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat)
+   id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat, gene2cat=gene2cat)
   title(main="GOSeq pwf Allgenes")
   if(sum(DEG.up)>1) {
    pwf <- nullp(DEG.up, G$GOSEQ$genome, G$GOSEQ$system)
    #rownames(pwf)<-sdata$REFSEQ # we're calling goseq() with gene system 'refGene'
    GO.wall.Up <- goseq(pwf, G$GOSEQ$genome,
-    id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat)
+    id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat, gene2cat=gene2cat)
    title(main="GOSeq pwf Upreg")
   }else{
    GO.wall.Up <- GO.wall[FALSE,]
@@ -414,7 +421,7 @@ AnnotateTable.GO <- function(G){
     pwf <- nullp(DEG.dn, G$GOSEQ$genome, G$GOSEQ$system)
     #rownames(pwf)<-sdata$REFSEQ # we're calling goseq() with gene system 'refGene'
     GO.wall.Dn <- goseq(pwf, genome=G$GOSEQ$genome,
-    id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat)
+    id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat, gene2cat=gene2cat)
     title(main="GOSeq pwf Downregulated genes.")
    }else{
     GO.wall.Dn <- GO.wall[FALSE,]
@@ -458,25 +465,22 @@ AnnotateTable.GO <- function(G){
   G <- writeGSEPDcsv(G,"go_down" ,GO.wall.Dn,GSEPD_GODownFile(G))
   
   message("Written GO categories, now reverse mapping");
-  test.cats = c("GO:CC", "GO:BP", "GO:MF")
-  gene2cat = getgo(rownames(pwf), G$GOSEQ$genome,G$GOSEQ$system, fetch.cats = test.cats)
-  names(gene2cat) = rownames(pwf)
-  cat2gene = reverseMap(gene2cat)
-  gene2cat = reverseMap(cat2gene)
   
   GO.wall <- rbind(GO.wall.Dn, GO.wall.Up, GO.wall) ; rm(GO.wall.Dn, GO.wall.Up)
   GO.wall <- subset(GO.wall, !(duplicated(GO.wall$category)))
   #this will pick whoever was first, probably wall.Dn, in the case of duplications.
 
   #okay awesome, let's make a table of those genes in GO.wall with over_represented_pvalue and genes in sdata 
-  OM=matrix(nrow=0,ncol=2); colnames(OM)<-c("category","ENTREZ");
   AllCategories <- unique( unlist(GO.wall$category) )
-  for(gocat in AllCategories){
+  #collect per-category, join once: identical row order, no quadratic rbind growth
+  OMparts <- lapply(AllCategories, function(gocat){
     GID=cat2gene[[gocat]] #as vector of strings, but numeric entrez ids
     GID=GID[GID %in% sdata$ENTREZ]
-    if(length(GID)>0)
-      OM=rbind(OM, cbind(rep(gocat,length(GID)), GID))
-  }
+    if(length(GID)>0) cbind(rep(gocat,length(GID)), GID) else NULL
+  })
+  OMparts <- OMparts[!vapply(OMparts, is.null, logical(1))]
+  OM <- if(length(OMparts)) do.call(rbind, OMparts) else matrix(character(0),nrow=0,ncol=2)
+  colnames(OM) <- c("category","ENTREZ")
   
   merged=merge(OM,sdata,by="ENTREZ")
   #now making the GO2 file out of just the single GOseq. 

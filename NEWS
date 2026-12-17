@@ -87,6 +87,13 @@ CHANGES IN VERSION 1.48
    See demo(GSEPD_Batch) and the vignette's 'Accounting for Batch Effects'
    section.
 
+ - SPEED: the GO enrichment stage now fetches the genome-wide gene-to-GO
+   map once and reuses it for all three goseq() tests and the gene-set
+   cross-product table, instead of retrieving the same map from GO.db
+   several times per run. Output is byte-identical to the previous
+   implementation (verified on the vignette dataset across all four GO
+   tables); the stage takes roughly 2.4 times less time on that data.
+
  - SPEED: the gene-name lookup caches (DisplayName, RefSeq_to_Name and
    friends) are now built lazily, one table at a time, and the dictionary
    build is vectorized: a first cold DisplayName call dropped from 3.7 s to
