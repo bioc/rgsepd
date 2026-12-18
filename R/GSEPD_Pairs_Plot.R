@@ -5,7 +5,7 @@ GSEPD_Pairs_Plot <- function(GSEPD, txIDs, GO_Term, GO_P, Seg_P){
 
   
   fc <- GSEPD$normCounts[txIDs,]
-  rownames(fc) <- DisplayName(txIDs, idmap = GSEPD$idmap)
+  rownames(fc) <- .figLabels(txIDs, idmap = GSEPD$idmap)
   
   Sanitized_GOName <- strsplit(GO_Term,":")[[1]] #assuming this string ends with GO:NNNN, we cut at the colon
   outfile=file.path(GSEPD$Output_SCGO,

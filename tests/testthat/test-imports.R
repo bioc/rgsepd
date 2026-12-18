@@ -182,3 +182,15 @@ test_that("display labels answer NA strings, never NULL (rownames must survive)"
   skip_if_not_installed("org.Hs.eg.db")
   expect_identical(rgsepd:::DisplayName("NM_000000000"), "NA")
 })
+
+test_that("figure labels replace missing names with unique row_ placeholders", {
+  rows <- c("TX1", "TX_MISSING_A", "TX2", "TX_MISSING_B")
+  idmap <- data.frame(transcript = c("TX1", "TX2"), gene = c("G1", "G2"),
+                      symbol = c("Alpha", "Beta"), stringsAsFactors = FALSE)
+  lab <- rgsepd:::.figLabels(rows, idmap = idmap)
+  expect_identical(lab, c("Alpha", "row_2", "Beta", "row_4"))
+  expect_false(any(lab == "NA"))
+  expect_identical(length(unique(lab)), length(lab))
+  # tables keep the plain NA-string semantics
+  expect_identical(sum(rgsepd:::DisplayName(rows, idmap = idmap) == "NA"), 2L)
+})

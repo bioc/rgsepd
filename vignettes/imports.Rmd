@@ -97,9 +97,9 @@ head(FlyFixture$idmap, 4)
 - `symbol` is what readers see: the display name in the annotation table
   and along the rows of heatmaps and projection figures.
 
-Rows absent from the map are not lost: they are analyzed normally and
-labeled `NA`. That is deliberate — a run should complete even when
-annotation is partial.
+Rows absent from the map are not lost: they are analyzed normally. In the
+result tables they are labeled `NA`; in figure margins, where repeated
+labels would be ambiguous, they get a unique placeholder (`row_17`).
 
 `gene2cat=` is a named list: one element per gene ID, holding that gene's
 GO term IDs.

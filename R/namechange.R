@@ -87,6 +87,17 @@ DisplayName <- function(txid, idmap = NULL){
   y
 }
 
+# Figure labels: like DisplayName, but unmapped rows get a unique
+# placeholder (row_<n>) instead of a repeated "NA". Tables keep the "NA"
+# semantics; margins are presentation, where twelve identical labels are
+# worse than an honest index.
+.figLabels <- function(txid, idmap = NULL){
+  lab <- DisplayName(txid, idmap = idmap)
+  miss <- is.na(lab) | !nzchar(lab) | lab == "NA"
+  if(any(miss)) lab[miss] <- paste0("row_", which(miss))
+  lab
+}
+
 
 
 
