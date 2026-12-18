@@ -1,3 +1,7 @@
 GSEPD_HSMM	rgsepd on the HSMM single-cell myoblast time course (needs HSMMSingleCell)
 GSEPD_UserPlots	plotting on demand: your device, your files, with the shipped BodymapMicro data
 GSEPD_Batch	the optional batch column: GSEPD_INIT(batch=) behavior and its guards
+GSEPD_Bodymap	the classic interface: finalCounts and sampleMeta on the bundled human dataset
+GSEPD_Fly	importing a fly dataset: SummarizedExperiment, idmap and gene2cat, fully offline
+GSEPD_Mouse	importing a mouse dataset: gene lengths from the data, symbols from the idmap
+GSEPD_Zebrafish	importing a zebrafish dataset: a third species through the same import path

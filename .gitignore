@@ -6,6 +6,7 @@
 OUT/
 *.tar.gz
 rgsepd.Rcheck/
+vignettes/*.pdf
 tests/testthat/_problems/
 tests/testthat/_snaps/_problems/
 rgsepd-BIOCGIT.Rproj

@@ -1,0 +1,206 @@
+---
+title: "Importing count data: SummarizedExperiment, tximport and non-human species"
+author:
+  - Karl Stamm \--- karl.stamm@gmail.com
+date: "`r Sys.Date()`"
+vignette: >
+  %\VignetteIndexEntry{Importing count data: SummarizedExperiment, tximport and non-human species}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+output:
+  pdf_document:
+    fig_caption: true
+editor_options:
+  chunk_output_type: inline
+---
+
+```{r setup, include=FALSE, cache=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.width = 6, fig.height = 5)
+```
+
+# Overview
+
+The main tutorial presents rgsepd through its original interface: a matrix
+of counts and a sample-metadata table, with human annotation resolved from
+`org.Hs.eg.db` and `GO.db`. Most expression data in Bioconductor, however,
+arrives as objects rather than CSV files, and not all of it is human. This
+vignette covers the import interface added in version 1.48: three optional
+arguments to `GSEPD_INIT()` that accept those shapes directly.
+
+| argument | accepts | replaces |
+|---|---|---|
+| `se=` | a `SummarizedExperiment` | `finalCounts=` and `sampleMeta=` |
+| `txi=`, `tx2gene=` | a `tximport` list plus a transcript-to-gene table | `finalCounts=` and `sampleMeta=` |
+| `idmap=` | a user table of transcript, gene and symbol | human Entrez/symbol lookups |
+| `gene2cat=` | a user table of gene to GO terms | the `GO.db` / organism-package fetch |
+
+All arguments default to `NULL`, and the original CSV path is unchanged: a
+run that passes none of them behaves exactly as before.
+
+# Importing a SummarizedExperiment
+
+A `SummarizedExperiment` carries counts in `assays()`, sample metadata in
+`colData()`, and — for RNA-seq aligned to a genome — gene spans in
+`rowRanges()`. rgsepd reads all three. Gene lengths matter: the GO stage
+models the length bias of differential expression, and imported lengths
+serve that model without consulting any genome database.
+
+The package ships three curated, species-diverse example datasets built for
+this interface (`MouseFixture`, `FlyFixture`, `ZebrafishFixture`). Each is a
+list of integer counts, metadata, gene lengths and frozen annotation maps,
+small enough (11--23 KB) that a complete run takes about a minute. The fly
+dataset is the pasilla experiment: three treated and four untreated
+*Drosophila* cells.
+
+```{r fly-import}
+library(rgsepd)
+data("FlyFixture", package = "rgsepd")
+fx <- FlyFixture
+
+gr <- GenomicRanges::GRanges(
+  seqnames = rep("chrF", nrow(fx$counts)),
+  ranges   = IRanges::IRanges(seq_len(nrow(fx$counts)), width = 1L),
+  exonic_length = fx$lengths[rownames(fx$counts)])
+se <- SummarizedExperiment::SummarizedExperiment(
+  fx$counts,
+  colData = S4Vectors::DataFrame(Sample = fx$meta$Sample,
+                                 Condition = fx$meta$Condition,
+                                 row.names = fx$meta$Sample),
+  rowRanges = gr)
+
+G <- GSEPD_INIT(se = se, idmap = fx$idmap, gene2cat = fx$gene2cat,
+                write_files = FALSE)
+G <- GSEPD_ChangeOutput(G, file.path(tempdir(), "imports-vignette"))
+G <- GSEPD_ChangeConditions(G, c("untreated", "treated"))
+G <- GSEPD_Process(G)
+
+de <- resultTable(G$result, "de")
+cat(nrow(de), "genes tested;", sum(de$padj < 0.05, na.rm = TRUE),
+    "with adjusted p < 0.05\n")
+```
+
+# Injecting annotation: idmap and gene2cat
+
+`idmap=` is a small data frame that tells rgsepd how your identifiers map
+to display names. Three columns, one row per transcript:
+
+```{r idmap-anatomy}
+head(FlyFixture$idmap, 4)
+```
+
+- `transcript` is the join key: it must match the row names of your counts
+  (or the transcript IDs of a `txi=` table).
+- `gene` is the stable gene identifier used in the result tables (the
+  `ENTREZ` column) and as the key into `gene2cat`. For a species with
+  Entrez IDs, pass those; otherwise the usual gene ID is fine.
+- `symbol` is what readers see: the display name in the annotation table
+  and along the rows of heatmaps and projection figures.
+
+Rows absent from the map are not lost: they are analyzed normally and
+labeled `NA`. That is deliberate — a run should complete even when
+annotation is partial.
+
+`gene2cat=` is a named list: one element per gene ID, holding that gene's
+GO term IDs.
+
+```{r gene2cat-anatomy}
+str(FlyFixture$gene2cat[1:2])
+```
+
+When present, every identifier lookup answers from these tables instead
+of the human caches, and the GO stages test exactly this map instead of
+fetching `GO.db`. Nothing in the pipeline asks which organism the data
+belong to: the run is fully offline and species-agnostic.
+
+A map is easy to build from an organism package at home, for example:
+
+```{r idmap-build, eval=FALSE}
+# any AnnotationDbi package, or a table from your own annotation source
+idmap <- data.frame(
+  transcript = rownames(counts),          # your row names
+  gene   = mapIds(org.Sc.sgd.db, rownames(counts),
+                  keytype = "ENSEMBL", column = "ENTREZID"),
+  symbol = mapIds(org.Sc.sgd.db, rownames(counts),
+                  keytype = "ENSEMBL", column = "SYMBOL"))
+gomap <- mapIds(org.Sc.sgd.db, idmap$gene,
+                keytype = "ENTREZID", column = "GO", multiValue = TRUE)
+gene2cat <- as.list(gomap)
+```
+
+The shipped fixtures carry such tables frozen at build time, so tests and
+examples need no annotation packages installed.
+
+```{r go-results}
+go <- resultTable(G$result, "go")
+show <- go[, c("category", "Term", "over_represented_padj",
+               "numDEInCat", "numInCat")]
+knitr::kable(head(show, 5),
+             caption = "Enriched categories from the injected fly map.",
+             digits = 4)
+```
+
+The figures produced by such a run carry the injected names: the heatmap
+rows list fly gene symbols, and the projection figures place the enriched
+categories, all drawn from the tables above rather than any installed
+organism package.
+
+```{r figure-list}
+head(sort(list.files(G$Output_Folder, pattern = "\\.(pdf|png)$")), 8)
+```
+
+# Importing tximport output
+
+Quantification tools such as Salmon and kallisto produce transcript-level
+estimates; `tximport()` summarizes them and is the usual gateway into
+Bioconductor. rgsepd accepts that summary directly: `txi=` takes the list
+returned by `tximport()` (elements `counts` and `length`), and `tx2gene=`
+takes the two-column mapping table. Transcript counts are summed per gene
+and the median effective length is kept — the same reduction `tximport`
+performs for DESeq2, applied inside the import step.
+
+```{r txi-sketch, eval=FALSE}
+# tx <- tximport(files, type = "salmon", tx2gene = tx2gene)
+# G <- GSEPD_INIT(txi = tx$counts, tx2gene = tx2gene,
+#                 sampleMeta = sm, idmap = idmap, gene2cat = gene2cat)
+```
+
+Sample metadata is passed as usual: `sampleMeta=` accompanies `txi=`
+exactly as it accompanies `finalCounts=`.
+
+# The bundled fixtures
+
+The three shipped datasets also serve as regression fixtures. Each row
+records why it was selected (`fx$why`), so the curation is inspectable;
+each was chosen so a full run reports enriched categories for its species.
+
+```{r fixtures-table}
+data("MouseFixture", "ZebrafishFixture", package = "rgsepd")
+tab <- data.frame(
+  species = c("mouse", "fly", "zebrafish"),
+  source  = c("GSE330033 (NLK-knockout T cells)",
+              "pasilla (upframeshift RNAi)",
+              "GSE341742 (tnni3k transgene)"),
+  rows    = c(nrow(MouseFixture$counts), nrow(FlyFixture$counts),
+              nrow(ZebrafishFixture$counts)),
+  demo    = c("demo(GSEPD_Mouse)", "demo(GSEPD_Fly)", "demo(GSEPD_Zebrafish)"))
+knitr::kable(tab, caption = "Shipped non-human example datasets.")
+```
+
+# Practical notes
+
+- One input source at a time: `finalCounts=`, `se=` and `txi=` are
+  mutually exclusive; passing more than one is an error.
+- With `write_files=TRUE` the pipeline reads pre-existing tables from the
+  output folder to resume an interrupted run. When you change the input
+  data, use a fresh output folder so tables from different runs are not
+  mixed.
+- With `write_files=FALSE` nothing is written to the working directory and
+  the collected tables are available through `G$result`
+  (see `vignette("rgsepd", package = "rgsepd")`, user-plots section).
+- The human CSV path is untouched: runs that pass none of the new arguments
+  produce byte-identical output to earlier releases.
+
+Three companion demos walk through the same steps interactively, one
+species each: `demo(GSEPD_Mouse)`, `demo(GSEPD_Fly)` and
+`demo(GSEPD_Zebrafish)`.
