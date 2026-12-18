@@ -81,6 +81,14 @@ test_that("GSEPD_ChangeConditions validates and labels counts", {
   expect_equal(G2$C2T, c("adiposex4", "bloodx4"))
 })
 
+test_that("projection alpha axis labels read low to high (Group 1 first)", {
+  # alpha is anchored at the Group 1 mean (0) and grows toward Group 2 (1);
+  # the SCA axis label must read in the same order (regression: it was
+  # written Group 2 first, appearing reversed against the plotted points)
+  expect_identical(rgsepd:::.alphaAxisLabel("NLK", "plasma membrane", "wt"),
+                   "NLK - plasma membrane - wt")
+})
+
 test_that("GSEPD_Process requires conditions first", {
   withr::local_dir(withr::local_tempdir())
   d <- setup_micro()

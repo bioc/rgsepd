@@ -63,7 +63,8 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
       xs=(DIM_1$DataProjection$alpha) #GOSet 1 axis score
       ys=(DIM_2$DataProjection$alpha) #GOSet 2 axis score
       plot(x=xs, y=ys, main=paste(ncol(finalCounts), "Samples by 2 GO:Terms"),
-           xlab=paste(Type2,DIM_1$Name,Type1, sep=" - "), ylab=paste(Type2,DIM_2$Name,Type1, sep=" - "),
+           xlab=.alphaAxisLabel(Type1, DIM_1$Name, Type2),
+           ylab=.alphaAxisLabel(Type1, DIM_2$Name, Type2),
            pch=pchs, col=cols )
       legend("topleft",legend=c(GSEPD$Conditions[1],GSEPD$Conditions[2],"Other"),pch=c(1,2,3),col=c(GSEPD$COLORS[1],GSEPD$COLORS[3],1))
     }

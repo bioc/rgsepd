@@ -235,6 +235,10 @@ Message_Generate <- function(filename,overwrite=TRUE){
 
 .fig_close <- function(to_device) if (!to_device) dev.off()
 
+# The projection alpha scale is anchored at the Group 1 mean (0) and grows
+# toward Group 2 (1); axis labels must read in that same order, low to high.
+.alphaAxisLabel <- function(Type1, Name, Type2) paste(Type1, Name, Type2, sep=" - ")
+
 #Restrict elements of x to be between two numbers. 
 cap<-function(x,L,H){x[x>H]=H;x[x<L]=L;x}
 
