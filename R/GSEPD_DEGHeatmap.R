@@ -69,11 +69,15 @@ GSEPD_DEGHeatmap <- function(G){
   #primary, everyone, and large
   .fig_open(plotFile, to_device,
             width=max(c(3.5,ncol(fc)*0.30))+1, height=max(c(2,sum(DEG)*0.2))+2)
-  heatmap.2(zData,  
-            scale="none", trace="none", dendrogram="both", margins=c(10,10),
-            lhei=c(2.2, max(c(4, sum(DEG)*0.2))),
-            cellnote=cellnote, notecol="black", notecex=0.75,labCol=ColumnLabels,
-            ColSideColors=ColLabelColors, col=G$COLORFUNCTION)
+  # in file mode we know the page height, so the key row can be sized
+  # absolutely (~1.2-1.4in); in user-plot mode the device is arbitrary and
+  # a shrunk key row starves the side-color strip's own margins -> default
+  hargs <- list(zData, scale="none", trace="none", dendrogram="both",
+                margins=c(10,10), cellnote=cellnote, notecol="black",
+                notecex=0.75, labCol=ColumnLabels,
+                ColSideColors=ColLabelColors, col=G$COLORFUNCTION)
+  if (!to_device) hargs$lhei <- c(2.2, max(c(4, sum(DEG)*0.2)))
+  do.call(heatmap.2, hargs)
   .fig_close(to_device)
 
   if(!to_device){ # the small and compared-only variants stay PDF files
@@ -91,11 +95,12 @@ GSEPD_DEGHeatmap <- function(G){
   plotFile <- file.path(G$Output_Folder, sprintf("HMS.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))
   .fig_open(plotFile, to_device,
             width=max(c(4,sum(COI)*0.30))+1, height=max(c(2,sum(DEG)*0.2))+2)
-  heatmap.2(zData[,COI],  
-            scale="none", trace="none", dendrogram="both", margins=c(10,10),
-            lhei=c(2.2, max(c(4, sum(DEG)*0.2))),
-            cellnote=cellnote[,COI], notecol="black", notecex=0.75,labCol=ColumnLabels[COI],
-            ColSideColors=ColLabelColors[COI], col=G$COLORFUNCTION)
+  hargs2 <- list(zData[,COI], scale="none", trace="none", dendrogram="both",
+                 margins=c(10,10), cellnote=cellnote[,COI], notecol="black",
+                 notecex=0.75, labCol=ColumnLabels[COI],
+                 ColSideColors=ColLabelColors[COI], col=G$COLORFUNCTION)
+  if (!to_device) hargs2$lhei <- c(2.2, max(c(4, sum(DEG)*0.2)))
+  do.call(heatmap.2, hargs2)
   .fig_close(to_device)
   
   plotFile=file.path(G$Output_Folder, sprintf("HMS-.%s.%s.%d.pdf",G$C2T[1],G$C2T[2],sum(DEG)))

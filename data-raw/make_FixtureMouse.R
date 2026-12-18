@@ -96,6 +96,9 @@ for (go in GOsig$category) {
   add(head(dem, 40), paste0("GO-DE-member-", go))
 }
 add(head(rownames(res)[is.na(res$entrez)], 10), "no-annotation-edge")
+# the driver gene of the experiment, even though its symbol cell is blank in
+# the GEO file and its own knockdown is modest: examples show it directly
+add("ENSMUSG00000017376", "driver-gene-Nlk")
 stable <- res[!(rownames(res) %in% rownames(DE)) & res$baseMean > 500, ]
 add(head(rownames(stable)[order(-stable$baseMean)], 90), "stable-background")
 if (length(picks) < 300)
@@ -122,7 +125,7 @@ gate <- function(final) {
                   gene2cat = g2c[intersect(names(g2c), egf[!is.na(egf)])],
                   write_files = FALSE)
   G <- GSEPD_ChangeOutput(G, tempfile())
-  G <- suppressWarnings(suppressMessages(GSEPD_ChangeConditions(G, c("wt", "NLK"))))
+  G <- suppressWarnings(suppressMessages(GSEPD_ChangeConditions(G, c("NLK", "wt"))))
   G$MaxGenesInSet <- 150
   G <- suppressWarnings(suppressMessages(GSEPD_Process(G)))
   go <- resultTable(G$result, "go")

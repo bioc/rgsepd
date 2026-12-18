@@ -197,7 +197,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
                 height=6+length(sr)/7, width=6+ncol(zOM)*0.33)
       heatmap.2(zOM[sr,], labRow=GONames[sr],
             scale="none", trace="none", margins=c(10,35),
-            lwid=c(0.7, 4), lhei=c(2.2, 6),
+            lwid=c(1.1, 4), lhei=c(2.2, 6),
             cexRow=1.25, labCol=ColumnLabels, cellnote=cellnote[sr,],
             notecex=3, notecol="white",
             ColSideColors=ColLabelColors, RowSideColors=RowLabelColors,
@@ -217,7 +217,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
                 height=6+length(sr)/7, width=6+ncol(zOM)*0.33)
       heatmap.2(zOM[sr,], labRow=GONames[sr],
                 scale="none", trace="none", margins=c(10,35),
-                lwid=c(0.7, 4), lhei=c(2.2, 6),
+                lwid=c(1.1, 4), lhei=c(2.2, 6),
                 cexRow=1.25,labCol=ColumnLabels,
                 ColSideColors=ColLabelColors, RowSideColors=RowLabelColors,
                 col=GSEPD$COLORFUNCTION);

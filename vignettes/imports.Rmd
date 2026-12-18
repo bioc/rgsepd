@@ -72,7 +72,7 @@ se <- SummarizedExperiment::SummarizedExperiment(
 G <- GSEPD_INIT(se = se, idmap = fx$idmap, gene2cat = fx$gene2cat,
                 write_files = FALSE)
 G <- GSEPD_ChangeOutput(G, file.path(tempdir(), "imports-vignette"))
-G <- GSEPD_ChangeConditions(G, c("untreated", "treated"))
+G <- GSEPD_ChangeConditions(G, c("treated", "untreated"))
 G <- GSEPD_Process(G)
 
 de <- resultTable(G$result, "de")

@@ -31,7 +31,7 @@ cat("   assay(), samples from colData(), gene lengths from rowRanges().\n")
 G <- GSEPD_INIT(se = se, idmap = fx$idmap, gene2cat = fx$gene2cat,
                 write_files = FALSE)
 G <- GSEPD_ChangeOutput(G, run_here)
-G <- suppressWarnings(GSEPD_ChangeConditions(G, c("untreated", "treated")))
+G <- suppressWarnings(GSEPD_ChangeConditions(G, c("treated", "untreated")))
 G <- suppressWarnings(GSEPD_Process(G))
 
 de <- resultTable(G$result, "de")

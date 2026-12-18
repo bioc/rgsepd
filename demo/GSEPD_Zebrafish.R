@@ -31,7 +31,7 @@ cat("   in rowRanges, so the GO bias model needs no genome database.\n")
 G <- GSEPD_INIT(se = se, idmap = fx$idmap, gene2cat = fx$gene2cat,
                 write_files = FALSE)
 G <- GSEPD_ChangeOutput(G, run_here)
-G <- suppressWarnings(GSEPD_ChangeConditions(G, c("WT", "Tnni3kOE")))
+G <- suppressWarnings(GSEPD_ChangeConditions(G, c("Tnni3kOE", "WT")))
 G <- suppressWarnings(GSEPD_Process(G))
 
 de <- resultTable(G$result, "de")

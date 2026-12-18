@@ -1,6 +1,14 @@
 CHANGES IN VERSION 1.48
 --------------------------
 
+ - CHANGED: GSEPD_ChangeConditions now respects the order of its
+   arguments. Previously the pair was sorted alphabetically, so a call
+   like c("wt","NLK") silently compared the reverse of what the caller
+   wrote. The first condition is now the DESeq2 contrast numerator and
+   the projection anchor, matching the documented convention and
+   DESeq2's own contrast= semantics. Calls whose arguments were already
+   alphabetical (including all bundled examples) are unaffected.
+
  - NEW: GSEPD_INIT accepts Bioconductor data shapes and non-human
    annotation. se= takes a SummarizedExperiment (counts from assays(),
    metadata from colData(), gene lengths from rowRanges()); txi= with

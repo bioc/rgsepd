@@ -31,7 +31,7 @@ cat("   maps Ensembl gene IDs to Entrez IDs and symbols for the tables.\n")
 G <- GSEPD_INIT(se = se, idmap = fx$idmap, gene2cat = fx$gene2cat,
                 write_files = FALSE)
 G <- GSEPD_ChangeOutput(G, run_here)
-G <- suppressWarnings(GSEPD_ChangeConditions(G, c("wt", "NLK")))
+G <- suppressWarnings(GSEPD_ChangeConditions(G, c("NLK", "wt")))
 G <- suppressWarnings(GSEPD_Process(G))
 
 de <- resultTable(G$result, "de")

@@ -14,13 +14,17 @@ GSEPD_ChangeConditions <- function(GSEPD, newConditions){
   }
   samples_conds <- as.character(GSEPD$sampleMeta$Condition[
                     GSEPD$sampleMeta$Condition %in% newConditions])
-  tconds <- table(samples_conds)
-  conds <- paste(samples_conds, tconds[samples_conds], sep=GSEPD$C2T_Delimiter)
-  GSEPD$Conditions <- sort(newConditions)
+  # argument order is meaningful and preserved: Conditions[1] is the DESeq2
+  # contrast numerator and the projection anchor. (An earlier release sorted
+  # these alphabetically, silently overriding the caller's direction.)
+  GSEPD$Conditions <- newConditions
+  n1 <- sum(samples_conds == newConditions[1])
+  n2 <- sum(samples_conds == newConditions[2])
   if(!is.null(GSEPD$batch))
     .check_batch_confounded(GSEPD$sampleMeta[[GSEPD$batch]],
                             GSEPD$sampleMeta$Condition, GSEPD$batch)
-  GSEPD$C2T <- sort(unique( as.character(factor(conds)) ))
+  GSEPD$C2T <- c(paste0(newConditions[1], GSEPD$C2T_Delimiter, n1),
+                 paste0(newConditions[2], GSEPD$C2T_Delimiter, n2))
   GSEPD
 }
 

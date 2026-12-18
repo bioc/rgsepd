@@ -54,8 +54,8 @@ test_that("FlyFixture golden: import path reproduces 3 enriched rows", {
               identical(Sys.getenv("R_COVR"), "true"),
               "fast local mode: set NOT_CRAN=true to include the golden")
   withr::local_dir(withr::local_tempdir())
-  G <- run_fixture("FlyFixture", c("untreated", "treated"), "chrF")
-  check_fixture_golden("Fly", G, c("untreated", "treated"))
+  G <- run_fixture("FlyFixture", c("treated", "untreated"), "chrF")
+  check_fixture_golden("Fly", G, c("treated", "untreated"))
 })
 
 test_that("MouseFixture golden: import path reproduces 5 enriched rows", {
@@ -63,8 +63,8 @@ test_that("MouseFixture golden: import path reproduces 5 enriched rows", {
               identical(Sys.getenv("R_COVR"), "true"),
               "fast local mode: set NOT_CRAN=true to include the golden")
   withr::local_dir(withr::local_tempdir())
-  G <- run_fixture("MouseFixture", c("wt", "NLK"), "chrMm")
-  check_fixture_golden("Mouse", G, c("wt", "NLK"))
+  G <- run_fixture("MouseFixture", c("NLK", "wt"), "chrMm")
+  check_fixture_golden("Mouse", G, c("NLK", "wt"))
 })
 
 test_that("ZebrafishFixture golden: import path reproduces 3 enriched rows", {
@@ -72,6 +72,6 @@ test_that("ZebrafishFixture golden: import path reproduces 3 enriched rows", {
               identical(Sys.getenv("R_COVR"), "true"),
               "fast local mode: set NOT_CRAN=true to include the golden")
   withr::local_dir(withr::local_tempdir())
-  G <- run_fixture("ZebrafishFixture", c("WT", "Tnni3kOE"), "chrZ")
-  check_fixture_golden("Zebrafish", G, c("WT", "Tnni3kOE"))
+  G <- run_fixture("ZebrafishFixture", c("Tnni3kOE", "WT"), "chrZ")
+  check_fixture_golden("Zebrafish", G, c("Tnni3kOE", "WT"))
 })
