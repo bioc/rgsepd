@@ -140,7 +140,7 @@ gate <- function(final) {
                   gene2cat = g2c[intersect(names(g2c), egf[!is.na(egf)])],
                   write_files = FALSE)
   G <- GSEPD_ChangeOutput(G, tempfile())
-  G <- suppressWarnings(suppressMessages(GSEPD_ChangeConditions(G, c("WT", "Tnni3kOE"))))
+  G <- suppressWarnings(suppressMessages(GSEPD_ChangeConditions(G, c("Tnni3kOE", "WT"))))
   G$MaxGenesInSet <- 150
   G <- suppressWarnings(suppressMessages(GSEPD_Process(G)))
   go <- resultTable(G$result, "go")

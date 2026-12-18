@@ -149,7 +149,7 @@ gate <- function(final) {
                       symbol = sym[match(final, rownames(res))], stringsAsFactors = FALSE)
   G <- GSEPD_INIT(se = se, idmap = idmap, gene2cat = g2c[final], write_files = FALSE)
   G <- GSEPD_ChangeOutput(G, tempfile())
-  G <- suppressWarnings(suppressMessages(GSEPD_ChangeConditions(G, c("untreated", "treated"))))
+  G <- suppressWarnings(suppressMessages(GSEPD_ChangeConditions(G, c("treated", "untreated"))))
   G$MaxGenesInSet <- 150
   G <- suppressWarnings(suppressMessages(GSEPD_Process(G)))
   go <- resultTable(G$result, "go")
