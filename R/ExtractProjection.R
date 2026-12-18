@@ -60,7 +60,8 @@ ExtractProjection <- function(GSEPD, txids, DRAWING=FALSE, GN=c(1,2), PRINTING=F
   distance_to_line=rep(NA,ncol(myPoints)) #a sample's divergence from the mean/mean line
   
   if(DRAWING==TRUE){
-    genenames = c(  DisplayName(txids[GN[1]]) , DisplayName(txids[GN[2]]) )
+    genenames = c(  DisplayName(txids[GN[1]], idmap = GSEPD$idmap) ,
+                     DisplayName(txids[GN[2]], idmap = GSEPD$idmap) )
     plot(cbind(AA, AS)[GN[1],] , cbind(AA, AS)[GN[2],] , type="l", lwd=2,
          xlab=paste(genenames[1],"Z-Score Norm Counts"),
          ylab=paste(genenames[2],"Z-Score Norm Counts"), 

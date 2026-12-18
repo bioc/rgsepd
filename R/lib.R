@@ -227,7 +227,9 @@ Message_Generate <- function(filename,overwrite=TRUE){
 # and small-variant figures stay PDF files.
 .fig_open <- function(file, to_device, width = NULL, height = NULL) {
   if (to_device) return(invisible(NULL))
-  if (is.null(width)) pdf(file) else pdf(file, width = width, height = height)
+  # bg="white": R's pdf() default is transparent, which is unreadable in
+  # dark-mode viewers; the figures are meant to be shared, not overlaid.
+  if (is.null(width)) pdf(file, bg = "white") else pdf(file, width = width, height = height, bg = "white")
   invisible(NULL)
 }
 
@@ -251,8 +253,8 @@ plotDE <- function( res ) {
 
 
 #res is the table prepopulated with $id and other fields NA
-LocalDB_Lookup <- function(res) 
-  merge(res , build_Annotation_Matrix(res$id),
+LocalDB_Lookup <- function(res, idmap = NULL) 
+  merge(res , build_Annotation_Matrix(res$id, idmap = idmap),
         by.x="id", by.y="REFSEQ", all.x=TRUE)
 
 
@@ -323,7 +325,7 @@ AnnotateTable <- function(G){
   }
   
   message("Converting identifiers with local DB");
-  res<-LocalDB_Lookup(res);
+  res<-LocalDB_Lookup(res, idmap = G$idmap);
   #and the rest  #fix strings?
   res$ENTREZ <- as.character(res$ENTREZ)
   res$HGNC <- as.character(res$HGNC)
@@ -354,6 +356,18 @@ AnnotateTable <- function(G){
                          res$baseMean >= G$LIMIT$baseMean )
               ,DESEQ_AFFile(G),columns)   # -> G with both tables stashed
 }
+
+.go_null_model <- function(DEG, G){
+  # TF-2: imported data carries its own gene lengths (SE rowRanges or txi),
+  # so the bias model needs no genome database; human runs keep the old route.
+  if(!is.null(G$geneLengths)){
+    bias <- G$geneLengths[names(DEG)]
+    bias[is.na(bias) | bias < 1] <- median(bias, na.rm = TRUE)
+    return(nullp(DEG, bias.data = bias))
+  }
+  nullp(DEG, G$GOSEQ$genome, G$GOSEQ$system)
+}
+
 
 AnnotateTable.GO <- function(G){
   C2T<-G$C2T
@@ -395,21 +409,30 @@ AnnotateTable.GO <- function(G){
   # pipeline QC: this diagnostic is a PDF file under Output_Folder, never on the
   # caller's device (GSEPD_Process always passes a config list)
   .fig_open(plotFile, FALSE)
-  pwf <- nullp(DEG, G$GOSEQ$genome, G$GOSEQ$system)
+  pwf <- .go_null_model(DEG, G)
   # one genome-wide map, same default fetch.cats goseq() uses internally,
-  # reused for the three goseq legs and the GO2 reverse lookup below
-  test.cats = c("GO:CC", "GO:BP", "GO:MF")
-  gene2cat = getgo(rownames(pwf), G$GOSEQ$genome, G$GOSEQ$system, fetch.cats = test.cats)
-  names(gene2cat) = rownames(pwf)
-  cat2gene = reverseMap(gene2cat)
-  gene2cat = reverseMap(cat2gene)
+  # reused for the three goseq legs and the GO2 reverse lookup below.
+  # TF-2: an injected gene2cat (any species) skips the GO.db fetch entirely.
+  if(!is.null(G$injectedGO)){
+    # Injected map (TF-2): pass goseq the list in its native split() shape;
+    # the manual-categories branch normalises internally. Pre-round-tripping
+    # here silently shrinks the tested category set.
+    gene2cat = G$injectedGO
+    cat2gene = reverseMap(gene2cat)
+  }else{
+    test.cats = c("GO:CC", "GO:BP", "GO:MF")
+    gene2cat = getgo(rownames(pwf), G$GOSEQ$genome, G$GOSEQ$system, fetch.cats = test.cats)
+    names(gene2cat) = rownames(pwf)
+    cat2gene = reverseMap(gene2cat)
+    gene2cat = reverseMap(cat2gene)
+  }
   #rownames(pwf)<-sdata$REFSEQ # we're calling goseq() with gene system 'refGene'
   #error. 
   GO.wall <- goseq(pwf, G$GOSEQ$genome,
    id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat, gene2cat=gene2cat)
   title(main="GOSeq pwf Allgenes")
   if(sum(DEG.up)>1) {
-   pwf <- nullp(DEG.up, G$GOSEQ$genome, G$GOSEQ$system)
+   pwf <- .go_null_model(DEG.up, G)
    #rownames(pwf)<-sdata$REFSEQ # we're calling goseq() with gene system 'refGene'
    GO.wall.Up <- goseq(pwf, G$GOSEQ$genome,
     id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat, gene2cat=gene2cat)
@@ -418,7 +441,7 @@ AnnotateTable.GO <- function(G){
    GO.wall.Up <- GO.wall[FALSE,]
   }
   if(sum(DEG.dn)>1){
-    pwf <- nullp(DEG.dn, G$GOSEQ$genome, G$GOSEQ$system)
+    pwf <- .go_null_model(DEG.dn, G)
     #rownames(pwf)<-sdata$REFSEQ # we're calling goseq() with gene system 'refGene'
     GO.wall.Dn <- goseq(pwf, genome=G$GOSEQ$genome,
     id=G$GOSEQ$system, use_genes_without_cat=G$GOSEQ$use_genes_without_cat, gene2cat=gene2cat)

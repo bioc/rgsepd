@@ -7,9 +7,10 @@
 suppressMessages(library(SummarizedExperiment))
 
 micro_inputs <- function() {
-  data(BodymapMicro, BodymapMicroMeta, package = "rgsepd")
-  sm <- BodymapMicroMeta
-  counts <- BodymapMicro[, sm$Sample]
+  e <- new.env(parent = emptyenv())
+  data(BodymapMicro, BodymapMicroMeta, package = "rgsepd", envir = e)
+  sm <- e$BodymapMicroMeta
+  counts <- e$BodymapMicro[, sm$Sample]
   list(counts = counts, sm = sm)
 }
 
@@ -20,8 +21,7 @@ fake_se <- function(counts, sm) {
     seqnames = rep("chr1", nrow(counts)),
     ranges = IRanges::IRanges(start = seq_len(nrow(counts)), width = 1000L),
     exonic_length = round(stats::runif(nrow(counts), 500, 9000)))
-  colData <- data.frame(Sample = colnames(counts),
-                        Condition = as.character(sm$Condition),
+  colData <- data.frame(sm[match(colnames(counts), sm$Sample), , drop = FALSE],
                         row.names = colnames(counts))
   SummarizedExperiment(counts, colData = colData, rowRanges = gr)
 }
@@ -51,7 +51,8 @@ test_that("SE import keeps the DESeq design identical to the matrix path", {
   G2 <- GSEPD_ChangeConditions(G2, c("adipose", "blood"))
   dds1 <- rgsepd:::GSEPD_Export_DESeq(G1)
   dds2 <- rgsepd:::GSEPD_Export_DESeq(G2)
-  expect_equal(as.character(DESeq2::design(dds1)), as.character(DESeq2::design(dds2)))
+  expect_equal(paste0(deparse(DESeq2::design(dds1)), collapse = " "),
+               paste0(deparse(DESeq2::design(dds2)), collapse = " "))
   expect_equal(dim(dds1), dim(dds2))
   expect_equal(rownames(dds1), rownames(dds2))
 })
@@ -65,7 +66,7 @@ test_that("SE import composes with the optional batch column", {
   expect_equal(G$batch, "Batch")
   G <- GSEPD_ChangeConditions(G, c("adipose", "blood"))
   dds <- rgsepd:::GSEPD_Export_DESeq(G)
-  expect_equal(as.character(DESeq2::design(dds)), "~ Batch + Condition")
+  expect_equal(paste0(deparse(DESeq2::design(dds)), collapse = " "), "~Batch + Condition")
 })
 
 test_that("SE metadata errors name the missing column", {
@@ -85,7 +86,8 @@ test_that("a tximport list plus tx2gene imports as gene-level counts and lengths
   G2 <- GSEPD_INIT(finalCounts = mi$counts, sampleMeta = mi$sm, write_files = FALSE)
   expect_equal(as.matrix(G1$finalCounts), as.matrix(G2$finalCounts), ignore_attr = TRUE)
   expect_equal(unname(G1$geneLengths), rep(1234, nrow(G1$finalCounts)))
-  expect_equal(rownames(G1$finalCounts), rownames(G2$finalCounts))
+  expect_equal(rownames(G1$finalCounts),
+               paste0("GENE", match(rownames(G2$finalCounts), rownames(mi$counts))))
   # many-to-one: counts sum, gene length is the median of member mean lengths
   sub <- tx[1:2, , drop = FALSE]
   rownames(sub) <- c("tA", "tB")
@@ -127,6 +129,8 @@ test_that("an injected idmap replaces the human annotation caches", {
                paste0("EG", 900005))
   # transcripts outside the map resolve to NA like unknown human IDs
   expect_true(is.na(rgsepd:::RefSeq_to_EG("NM_999999", idmap = idmap)))
+  # the reverse direction (gene -> symbol) keys on the gene column
+  expect_equal(rgsepd:::EG_to_Name("EG900007", idmap = idmap), "Fake7")
 })
 
 test_that("an injected gene2cat replaces the GO.db map fetch", {
@@ -149,4 +153,32 @@ test_that("default human construction is untouched by the new arguments", {
   expect_null(G$hasInjectedAnnot)
   keep <- rowSums(mi$counts) > 0 & !is.na(rowSums(mi$counts))
   expect_equal(rownames(G$finalCounts), rownames(mi$counts)[keep])
+})
+
+test_that("imported lengths re-key to gene IDs and survive row filtering", {
+  mi <- micro_inputs()
+  se <- fake_se(mi$counts, mi$sm)
+  rows <- rownames(mi$counts)
+  idmap <- data.frame(transcript = rows,
+                      gene = paste0("EG", seq_along(rows)),
+                      symbol = paste0("S", seq_along(rows)),
+                      stringsAsFactors = FALSE)
+  G <- GSEPD_INIT(se = se, idmap = idmap, write_files = FALSE)
+  # keyed by gene IDs (not transcripts), no NA keys, one entry per kept row
+  expect_false(any(is.na(names(G$geneLengths))))
+  expect_true(all(names(G$geneLengths) %in% idmap$gene))
+  expect_equal(length(G$geneLengths), nrow(G$finalCounts))
+  expect_true(all(G$geneLengths > 0))
+})
+
+test_that("display labels answer NA strings, never NULL (rownames must survive)", {
+  # a NULL return would silently strip rownames() and label heatmaps 1..n
+  rows <- c("TX1", "TX2", "TX_MISSING")
+  idmap <- data.frame(transcript = c("TX1", "TX2"), gene = c("G1", "G2"),
+                      symbol = c("Alpha", "Beta"), stringsAsFactors = FALSE)
+  lab <- rgsepd:::DisplayName(rows, idmap = idmap)
+  expect_identical(length(lab), 3L)
+  expect_identical(lab, c("Alpha", "Beta", "NA"))
+  skip_if_not_installed("org.Hs.eg.db")
+  expect_identical(rgsepd:::DisplayName("NM_000000000"), "NA")
 })

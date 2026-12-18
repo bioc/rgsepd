@@ -55,7 +55,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     # GSEPD_Projection_Plot(), GSEPD_PCA_Spec() and GSEPD_Pairs_Plot().
     outfile=file.path(GSEPD$Output_Folder, paste0("SCA.GSEPD.",C2T[1],".",C2T[2],".pdf"))
     Message_Generate(outfile)
-    pdf(outfile)
+    pdf(outfile, bg = "white")
     for(i in seq(1,length(cats)-1,2)){
       #print(paste(cats[i],cats[i+1]))
       DIM_1=AssembleGOSTAT(cats[i])
@@ -125,7 +125,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
           GSEPD_Pairs_Plot(GSEPD, M.data$REFSEQ[roi], GONames[i], GOPs[i], Segregation_PV[i])
         }
         # per-geneset scatter file; on the caller's device this is GSEPD_PCA_Spec()
-        pdf(file.path(GSEPD$Output_SCGO, paste0("Scatter.",C2T[1],".",C2T[2],".GO",substring(cats[i],4),".pdf")))
+        pdf(file.path(GSEPD$Output_SCGO, paste0("Scatter.",C2T[1],".",C2T[2],".GO",substring(cats[i],4),".pdf")), bg = "white")
           GSEPD_PCA_Spec(GSEPD=GSEPD,GOT=cats[i],MDATA=M.data)
           title(sub=sprintf("%d Genes / %d Samples / GOSeq p=%f / segregation p=%f",deg_ngenes, ncol(finalCounts), GOPs[i], Segregation_PV[i]))
         dev.off()
@@ -232,7 +232,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
 #thought this would be taken care of above, but the GO term whitelist could create entries with invalid gene counts.
         # per-geneset projection pages file; on the caller's device this is
         # GSEPD_Projection_Plot(res, GO_Term, page)
-        pdf(file.path(GSEPD$Output_SCGO, paste0("GSEPD.", C2T[1],".",C2T[2],".GO",substring(cats[j],4),".pdf")))
+        pdf(file.path(GSEPD$Output_SCGO, paste0("GSEPD.", C2T[1],".",C2T[2],".GO",substring(cats[j],4),".pdf")), bg = "white")
         nGenes=length(unique(thisDEG$REFSEQ))
         if(nGenes>1){
           for(i in seq(1,nGenes-1,2))

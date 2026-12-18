@@ -54,7 +54,7 @@ GSEPD_DEGHeatmap <- function(G){
   rowSD <- apply(hmData[,Sample_Columns],1,sd)+0.01
   zData <- cap( t(t(hmData-rowMeans)/rowSD),-3,3)
   rm(rowMeans,rowSD)
-  rownames(zData)<- DisplayName(rownames(zData))############
+  rownames(zData)<- DisplayName(rownames(zData), idmap = G$idmap)############
   
   ColumnLabels <- colnames(zData)
   for (j in seq_along(ColumnLabels)) 

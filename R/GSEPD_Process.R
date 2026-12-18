@@ -10,9 +10,11 @@ GSEPD_Process <- function(GSEPD, value = c("config", "result")){
   if(is.null(GSEPD$Conditions))
     stop("Must specify conditions to test with GSEPD_ChangeConditions before GSEPD_Process")
   
-  #this is a fine time to clean up the ID converter
+  #this would be a good time to clean up the ID converter
   #since you've provided all relevant transcript IDs.
-  EnsureCleanIDs(rownames(GSEPD$finalCounts))
+  #TF-2: injected annotations answer lookups directly; the human caches stay cold.
+  if(is.null(GSEPD$idmap))
+    EnsureCleanIDs(rownames(GSEPD$finalCounts))
   
   GSEPD$Conditions <- sort(GSEPD$Conditions)
   sampleMeta <- GSEPD$sampleMeta
