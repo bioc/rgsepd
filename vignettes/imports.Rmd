@@ -51,7 +51,8 @@ this interface (`MouseFixture`, `FlyFixture`, `ZebrafishFixture`). Each is a
 list of integer counts, metadata, gene lengths and frozen annotation maps,
 small enough (11--23 KB) that a complete run takes about a minute. The fly
 dataset is the pasilla experiment: three treated and four untreated
-*Drosophila* cells.
+*Drosophila* cells. In `GSEPD_ChangeConditions` the first condition is the
+contrast numerator, so a positive log2 fold change means higher in treated.
 
 ```{r fly-import}
 library(rgsepd)

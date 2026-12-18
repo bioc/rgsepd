@@ -31,6 +31,8 @@ cat("   in rowRanges, so the GO bias model needs no genome database.\n")
 G <- GSEPD_INIT(se = se, idmap = fx$idmap, gene2cat = fx$gene2cat,
                 write_files = FALSE)
 G <- GSEPD_ChangeOutput(G, run_here)
+# Order matters: the first condition is the contrast numerator, so a
+# positive log2 fold change means higher in Tnni3kOE than in WT.
 G <- suppressWarnings(GSEPD_ChangeConditions(G, c("Tnni3kOE", "WT")))
 G <- suppressWarnings(GSEPD_Process(G))
 

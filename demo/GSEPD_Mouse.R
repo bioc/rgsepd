@@ -31,6 +31,8 @@ cat("   maps Ensembl gene IDs to Entrez IDs and symbols for the tables.\n")
 G <- GSEPD_INIT(se = se, idmap = fx$idmap, gene2cat = fx$gene2cat,
                 write_files = FALSE)
 G <- GSEPD_ChangeOutput(G, run_here)
+# Order matters: the first condition is the contrast numerator, so a
+# positive log2 fold change means higher in NLK than in wt.
 G <- suppressWarnings(GSEPD_ChangeConditions(G, c("NLK", "wt")))
 G <- suppressWarnings(GSEPD_Process(G))
 

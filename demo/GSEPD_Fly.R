@@ -31,6 +31,8 @@ cat("   assay(), samples from colData(), gene lengths from rowRanges().\n")
 G <- GSEPD_INIT(se = se, idmap = fx$idmap, gene2cat = fx$gene2cat,
                 write_files = FALSE)
 G <- GSEPD_ChangeOutput(G, run_here)
+# Order matters: the first condition is the contrast numerator, so a
+# positive log2 fold change means higher in treated than in untreated.
 G <- suppressWarnings(GSEPD_ChangeConditions(G, c("treated", "untreated")))
 G <- suppressWarnings(GSEPD_Process(G))
 

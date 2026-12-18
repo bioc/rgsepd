@@ -23,6 +23,7 @@ cat("   fits ~ Batch + Condition and estimates the contrast accounting for it.\n
 set.seed(1000)
 G <- GSEPD_INIT(finalCounts = BodymapMicro[, sm$Sample], sampleMeta = sm,
                 batch = "Batch", write_files = FALSE)
+# Order matters: the first condition is the contrast numerator.
 G <- GSEPD_ChangeConditions(G, c("adipose", "blood"))
 G <- suppressWarnings(GSEPD_Process(G))
 de <- resultTable(G$result, "de")

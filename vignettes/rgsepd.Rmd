@@ -65,7 +65,7 @@ print.xtable(xT, scalebox = 0.75)
 xtable(T2, caption = "First few rows of the included IlluminaBodymapMeta dataset. See \\texttt{?IlluminaBodymapMeta} for more details. These are easy to build with a spreadsheet, saved to csv and R's builtin \\texttt{?read.csv}", label = 'MyT2')
 ```
 
-Next we'll sub-select $5,000$ genes from this set for speed.  Initialize the GSEPD object with the `GSEPD_INIT` function. Finally, to indicate which conditions will be tested as this dataset includes samples from `condition' A, B, and C, we use `GSEPD_ChangeConditions`.
+Next we'll sub-select $5,000$ genes from this set for speed.  Initialize the GSEPD object with the `GSEPD_INIT` function. Finally, to indicate which conditions will be tested as this dataset includes samples from `condition' A, B, and C, we use `GSEPD_ChangeConditions`. Order matters: the first condition is the contrast numerator, so a positive log2 fold change means higher in A than in B.
 
 ```{r setup}
 isoform_ids <- Name_to_RefSeq(c("GAPDH", "HIF1A", "EGFR", "MYH7", "CD33", "BRCA2"))

@@ -21,6 +21,8 @@ cat("1) the classic call: finalCounts + sampleMeta, files written to the\n")
 cat("   chosen output folder (here a temporary one).\n")
 G <- GSEPD_INIT(finalCounts = IlluminaBodymap, sampleMeta = IlluminaBodymapMeta,
                 Output_Folder = run_here)
+# Order matters: the first condition is the contrast numerator, so a
+# positive log2 fold change means higher in A than in C.
 G <- suppressWarnings(GSEPD_ChangeConditions(G, c("A", "C")))
 G <- suppressWarnings(GSEPD_Process(G))
 
