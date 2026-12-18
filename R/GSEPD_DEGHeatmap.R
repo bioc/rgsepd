@@ -71,6 +71,7 @@ GSEPD_DEGHeatmap <- function(G){
             width=max(c(3.5,ncol(fc)*0.30))+1, height=max(c(2,sum(DEG)*0.2))+2)
   heatmap.2(zData,  
             scale="none", trace="none", dendrogram="both", margins=c(10,10),
+            lhei=c(2.2, max(c(4, sum(DEG)*0.2))),
             cellnote=cellnote, notecol="black", notecex=0.75,labCol=ColumnLabels,
             ColSideColors=ColLabelColors, col=G$COLORFUNCTION)
   .fig_close(to_device)
@@ -92,6 +93,7 @@ GSEPD_DEGHeatmap <- function(G){
             width=max(c(4,sum(COI)*0.30))+1, height=max(c(2,sum(DEG)*0.2))+2)
   heatmap.2(zData[,COI],  
             scale="none", trace="none", dendrogram="both", margins=c(10,10),
+            lhei=c(2.2, max(c(4, sum(DEG)*0.2))),
             cellnote=cellnote[,COI], notecol="black", notecex=0.75,labCol=ColumnLabels[COI],
             ColSideColors=ColLabelColors[COI], col=G$COLORFUNCTION)
   .fig_close(to_device)

@@ -44,6 +44,7 @@ GSEPD_Heatmap <- function(G,genes,cap_range=3,cellnote="log10"){
 
   heatmap.2(zData,  
             scale="none", trace="none", dendrogram="both", margins=c(10,10),
+            lhei=c(2.2, max(c(4, nrow(zData)*0.2))),
             cellnote=cellnote, notecol="black", notecex=0.75,labCol=ColumnLabels,
             ColSideColors=ColLabelColors, col=G$COLORFUNCTION)  
 }
