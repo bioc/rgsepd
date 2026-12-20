@@ -1,6 +1,48 @@
 CHANGES IN VERSION 1.48
 --------------------------
 
+ - CHANGED: GSEPD_ChangeConditions now respects the order of its
+   arguments. Previously the pair was sorted alphabetically, so a call
+   like c("wt","NLK") silently compared the reverse of what the caller
+   wrote. The first condition is now the DESeq2 contrast numerator and
+   the projection anchor, matching the documented convention and
+   DESeq2's own contrast= semantics. Calls whose arguments were already
+   alphabetical (including all bundled examples) are unaffected.
+
+ - NEW: GSEPD_INIT accepts Bioconductor data shapes and non-human
+   annotation. se= takes a SummarizedExperiment (counts from assays(),
+   metadata from colData(), gene lengths from rowRanges()); txi= with
+   tx2gene= takes tximport output. idmap= (transcript/gene/symbol) and
+   gene2cat= (gene to GO terms) replace the human annotation lookups and
+   the GO.db fetch, so runs for other species work offline with no
+   organism package installed. All arguments default to NULL; the
+   original CSV path is unchanged.
+
+ - NEW: example datasets MouseFixture, FlyFixture and ZebrafishFixture:
+   curated 300-row count tables from GSE330033 (mouse NLK-knockout T
+   cells), pasilla (Drosophila upframeshift RNAi) and GSE341742
+   (zebrafish tnni3k transgene), each with sample metadata, gene lengths
+   and frozen annotation maps (about 46 KB combined). Companion demos:
+   demo(GSEPD_Mouse), demo(GSEPD_Fly), demo(GSEPD_Zebrafish); see the
+   new 'Importing count data' vignette.
+
+ - NEW: figures are drawn on white PDF backgrounds. R's pdf() default is
+   transparent, which is hard to read in dark-mode viewers.
+
+ - CHANGED: figure annotation follow-ups from the same review. Genes with
+   no display name are labeled with unique positional placeholders
+   (row_17) in figure margins, where repeated "NA" labels were ambiguous;
+   result tables keep their "NA" semantics unchanged. Heatmap and
+   projection color keys are now sized against the plot instead of taking
+   a fixed share of the page, which stretched the legend on tall figures.
+   The projection axis caption names its two conditions in the order the
+   scale increases, matching the data.
+
+ - FIXED: the display-name lookup returned nothing for genes missing
+   from the human cache; it now answers "NA", matching the sibling
+   lookups. The previous NULL could strip row names silently, which made
+   heatmap gene labels fall back to integer indices.
+
  - DEPRECATION WARNING (planned): the implicit 'OUT/' working-directory
    output mode is on a deprecation path. A future release will return a
    GSEPDResult object by default and write files only when the user calls
@@ -76,7 +118,10 @@ CHANGES IN VERSION 1.48
  - SMALL API NARROWING (user-visible): deTable, goTables, projections and
    resultVersions are no longer exported; read tables with resultTables(x) and
    resultTable(x, name). GSEPD_ResultFiles is internal (it stays documented, and
-   GSEPD_Process(value = "result") is the way to collect a run).
+   GSEPD_Process(value = "result") is the way to collect a run). GSEPD_PullDEG
+   is internal as well: the identifier vector it returned is the run's
+   differential expression table, \code{resultTable(x, "de")}, subset to your
+   own adjusted-p threshold.
 
  - NEW: optional batch column. GSEPD_INIT(..., batch = "<column>") models a
    sample batch column in DESeq2 (design = ~ batch + Condition), estimating

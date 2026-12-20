@@ -2,8 +2,18 @@
 ## Some helper functions.
 
 
+# TF-2: when an idmap (transcript/gene/symbol table) is supplied, the
+# lookups answer from it instead of the human org.Hs.eg.db caches.
+.id_lookup <- function(id, idmap, field, key = "transcript"){
+  m <- match(id, idmap[[key]])
+  ifelse(is.na(m), NA_character_, as.character(idmap[[field]][m]))
+}
 
-RefSeq_to_EG <- function(nm){
+
+RefSeq_to_EG <- function(nm, idmap = NULL){
+  if(!is.null(idmap))
+    return(unname(vapply(as.character(nm), .id_lookup, character(1),
+                         idmap = idmap, field = "gene")))
   if(length(nm)>1)
     return(unlist(lapply(nm,RefSeq_to_EG)))
   if(length(nm)==0)
@@ -16,7 +26,10 @@ RefSeq_to_EG <- function(nm){
   y
 }
 
-EG_to_Name <- function(eg){
+EG_to_Name <- function(eg, idmap = NULL){
+  if(!is.null(idmap))
+    return(unname(vapply(as.character(eg), .id_lookup, character(1),
+                         idmap = idmap, field = "symbol", key = "gene")))
   if(length(eg)>1)
     return(unlist(lapply(eg,EG_to_Name)))
   if(length(eg)==0)
@@ -56,14 +69,33 @@ RefSeq_to_Name <- function(x){
 }
 
 
-DisplayName <- function(txid){
+DisplayName <- function(txid, idmap = NULL){
+  if(!is.null(idmap)){
+    v <- unname(vapply(as.character(txid), .id_lookup, character(1),
+                       idmap = idmap, field = "symbol"))
+    return(ifelse(is.na(v), "NA", v))
+  }
   if(length(txid)>1)
     return(unlist(lapply(txid,DisplayName)))
   if(length(txid)==0)
     return("NA")
   #else; do one:
   #hash::values(get("R2H", pkg_globals)[txid])
-  .getCache("R2H")[[txid]]
+  y <- .getCache("R2H")[[txid]]
+  if(length(y)==0)
+    return("NA")
+  y
+}
+
+# Figure labels: like DisplayName, but unmapped rows get a unique
+# placeholder (row_<n>) instead of a repeated "NA". Tables keep the "NA"
+# semantics; margins are presentation, where twelve identical labels are
+# worse than an honest index.
+.figLabels <- function(txid, idmap = NULL){
+  lab <- DisplayName(txid, idmap = idmap)
+  miss <- is.na(lab) | !nzchar(lab) | lab == "NA"
+  if(any(miss)) lab[miss] <- paste0("row_", which(miss))
+  lab
 }
 
 
@@ -74,16 +106,16 @@ DisplayName <- function(txid){
 
 
 
-build_Annotation_Matrix <- function(nms){
+build_Annotation_Matrix <- function(nms, idmap = NULL){
   #from a list of NM refseq IDs, (and NR), we want a matrix of three columns
   O<-matrix(NA,nrow=length(nms),ncol=3)
   colnames(O)<-c("REFSEQ","HGNC","ENTREZ")
   O[,"REFSEQ"]<-nms;
-  Es<-RefSeq_to_EG(nms)
+  Es<-RefSeq_to_EG(nms, idmap = idmap)
   O[,"ENTREZ"]<-Es
   #EG to name doesnt like NAs.
   ROI <- !is.na(O[,"ENTREZ"])
-  O[ROI,"HGNC"]<-EG_to_Name(O[ROI,"ENTREZ"])
+  O[ROI,"HGNC"]<-EG_to_Name(O[ROI,"ENTREZ"], idmap = idmap)
   return(O)
 }
   

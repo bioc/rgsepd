@@ -10,9 +10,9 @@ GSEPD_ChangeConditions(GSEPD, newConditions)
 %- maybe also 'usage' for other objects documented here.
 \arguments{
   \item{GSEPD}{Parameters object.}
-  \item{newConditions}{ a two-item vector matching some of your sampleMeta$Conditions}
+  \item{newConditions}{ a two-item vector matching some of your sampleMeta$Conditions. Order is meaningful and preserved: the first condition is the DESeq2 contrast numerator (positive log2 fold changes are higher in it) and the anchor of the projection figures.}
 }
-\details{ Interface will check if the conditions are known, then set the C2T value.}
+\details{ Interface will check if the conditions are known, then set the C2T value. Up to and including version 1.47 the pair was silently sorted alphabetically, overriding the caller's contrast direction; argument order is now respected. }
 \value{
   Returns the GSEPD parameter object with its mode set via the C2T and Conditions element of the named list. These tell later steps which sample conditions you intend on comparing.
 }

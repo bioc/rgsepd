@@ -28,7 +28,9 @@ test_that("build_Annotation_Matrix survives fully unannotated input", {
 
 test_that("RefSeq_to_Name / DisplayName miss quirks are pinned", {
   expect_identical(RefSeq_to_Name("NM_555555.1"), "NA")   # string, not NA -- Phase 1 decision
-  expect_length(DisplayName("NM_555555.2"), 0)            # NULL passthrough
+  # DisplayName miss now answers "NA" too: the old NULL return silently
+  # stripped rownames() at figure call sites (heatmap labels became 1..n).
+  expect_identical(DisplayName("NM_555555.2"), "NA")
   expect_identical(DisplayName("NM_000014"), "A2M")
 })
 

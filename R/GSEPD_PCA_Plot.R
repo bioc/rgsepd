@@ -67,11 +67,11 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
     ANNOTE_GENES=min(c(5,nrow(sfc))) #the most important genes are 
     PC1= names(sort( abs(pc.md$x[,dims[1]]) ,
                      decreasing=TRUE )[1:ANNOTE_GENES])
-    gns=DisplayName(PC1);
+    gns=DisplayName(PC1, idmap = GSEPD$idmap);
     mtext(side=1,text=gns,at=seq(min(x),max(x),length.out=ANNOTE_GENES),line=3)
     PC2= names(sort( abs(pc.md$x[,dims[2]]) ,
                      decreasing=TRUE )[1:ANNOTE_GENES])
-    gns=DisplayName(PC2);
+    gns=DisplayName(PC2, idmap = GSEPD$idmap);
     mtext(side=2,text=gns,at=seq(min(y),max(y),length.out=ANNOTE_GENES),line=3) 
     if(customColors){
       # have to generate a smarter legend
@@ -125,11 +125,11 @@ GSEPD_PCA_Plot <- function(GSEPD, customColors=FALSE ){
       ANNOTE_GENES=min(c(5,nrow(sfc))) #the most important genes are 
       PC1= names(sort( abs(pc.md$x[,dims[1]]) ,
                        decreasing=TRUE )[1:ANNOTE_GENES])
-      gns=DisplayName(PC1)
+      gns=DisplayName(PC1, idmap = GSEPD$idmap)
       mtext(side=1,text=gns,at=seq(min(x),max(x),length.out=ANNOTE_GENES),line=3)
       PC2= names(sort( abs(pc.md$x[,dims[2]]) ,
                        decreasing=TRUE )[1:ANNOTE_GENES])
-      gns=DisplayName(PC2)
+      gns=DisplayName(PC2, idmap = GSEPD$idmap)
       mtext(side=2,text=gns,at=seq(min(y),max(y),length.out=ANNOTE_GENES),line=3) 
       if(customColors){
         # have to generate a smarter legend
@@ -202,7 +202,7 @@ GSEPD_PCA_Spec <- function(GSEPD, GOT, MDATA=NULL, customColors=FALSE){
   if(NG<1){
     stop(sprintf("Cannot GSEPD_PCA_Spec ... no genes found in %s for category %s",GSEPD_MFile(GSEPD),GOT))
   }else if(NG<2){ ## == 1 ... histogram??
-    hist(fc, main=sprintf("Normalized Counts at %s",DisplayName(GOI)), xlab="Reads")
+    hist(fc, main=sprintf("Normalized Counts at %s",DisplayName(GOI, idmap = GSEPD$idmap)), xlab="Reads")
     points(x=fc, y=runif(length(fc))*5+2, cex=2,pch=pchs,col=cols)    
   }else if(NG<3){ ## == 2 ... regular scatter plot
     sfc=fc

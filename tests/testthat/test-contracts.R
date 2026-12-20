@@ -71,8 +71,22 @@ test_that("GSEPD_ChangeConditions validates and labels counts", {
   expect_error(GSEPD_ChangeConditions(G, c("adipose", "adipose")), "two distinct conditions")
   expect_error(GSEPD_ChangeConditions(G, c("adipose", "liver")), "no samples of type")
   G <- GSEPD_ChangeConditions(G, c("blood", "adipose"))
-  expect_equal(G$Conditions, c("adipose", "blood"))       # sorted
-  expect_equal(G$C2T, c("adiposex4", "bloodx4"))          # Nx label form
+  expect_equal(G$Conditions, c("blood", "adipose"))       # argument order kept
+  expect_equal(G$C2T, c("bloodx4", "adiposex4"))          # Nx label form, same order
+  # the contrast numerator is the first condition: log2FC = blood / adipose
+  G2 <- GSEPD_ChangeConditions(GSEPD_INIT(finalCounts = as.matrix(d$m),
+                                          sampleMeta = d$sm),
+                               c("adipose", "blood"))
+  expect_equal(G2$Conditions, c("adipose", "blood"))
+  expect_equal(G2$C2T, c("adiposex4", "bloodx4"))
+})
+
+test_that("projection alpha axis labels read low to high (Group 1 first)", {
+  # alpha is anchored at the Group 1 mean (0) and grows toward Group 2 (1);
+  # the SCA axis label must read in the same order (regression: it was
+  # written Group 2 first, appearing reversed against the plotted points)
+  expect_identical(rgsepd:::.alphaAxisLabel("NLK", "plasma membrane", "wt"),
+                   "NLK - plasma membrane - wt")
 })
 
 test_that("GSEPD_Process requires conditions first", {

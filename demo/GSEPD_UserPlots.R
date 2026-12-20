@@ -18,6 +18,7 @@ meta <- BodymapMicroMeta
 cat("running the pipeline with write_files = FALSE (no OUT/ folder appears)\n")
 set.seed(1000)
 G <- GSEPD_INIT(finalCounts = counts, sampleMeta = meta, write_files = FALSE)
+# Order matters: the first condition is the contrast numerator.
 G <- GSEPD_ChangeConditions(G, c("adipose", "blood"))
 suppressWarnings(G <- GSEPD_Process(G))
 res <- G$result

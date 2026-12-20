@@ -30,8 +30,8 @@ GSEPD_Heatmap <- function(G,genes,cap_range=3,cellnote="log10"){
   rowMeans <- apply(hmData[,Sample_Columns],1,mean)
   rowSD <- apply(hmData[,Sample_Columns],1,sd)+0.01
   zData <- cap( t(t(hmData-rowMeans)/rowSD),0-cap_range,cap_range)
-  rownames(zData)<- mapply( function(x){
-    j<-DisplayName(x); if(is.na(j) || nchar(j)<2) j<-x; j}, rownames(zData))
+  rownames(zData)<- mapply( function(i, x){
+    j<-DisplayName(x, idmap = G$idmap); if(is.na(j) || nchar(j)<2) j<-paste0("row_",i); j}, seq_along(rownames(zData)), rownames(zData))
   
   ColumnLabels <- colnames(zData)
   for (j in seq_along(ColumnLabels)) 

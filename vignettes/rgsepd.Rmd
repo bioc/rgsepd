@@ -13,6 +13,9 @@ vignette: >
 output:
   pdf_document:
     fig_caption: true
+header-includes:
+  - \usepackage{setspace}
+  - \setstretch{1.15}
 editor_options:
   chunk_output_type: inline
 ---
@@ -25,6 +28,10 @@ Sys.setenv(TEXINPUTS = paste0(getwd(), ":"),
            BIBINPUTS = paste0(getwd(), ":"),
            BSTINPUTS = paste0(getwd(), ":"))
 library(xtable)
+# Print xtable output as pure LaTeX: the default banner comment lines start
+# with %, which pandoc treats as markdown text rather than raw LaTeX, so they
+# leak into the rendered PDF as stray lines.
+options(xtable.comment = FALSE)
 # Figures the vignette draws itself go here, in the build directory.
 FIGS <- "figs"
 dir.create(FIGS, showWarnings = FALSE)
@@ -35,17 +42,17 @@ figpdf <- function(name, width = 7, height = 7) {
 
 # Introduction
 
-`GSEPD` is a package for streamlining RNA-Seq data analysis, targeting complex samples with low replicate count such as human tissues, where all factors (metabolic, genetic, etc) cannot be controlled statistically [@Stamm2019]. As a prerequisite, you need only your multiple samples' count data as a matrix whose columns are samples and rows are RefSeq NM and NR transcript identifiers. A second matrix associates sample identifiers with treatment/condition.  Given both datasets, GSEPD will automate differential expression via DESeq2 [@DESeq], functional analysis via GOSeq [@GOSeq], generate heatmaps of gene expression for significantly differentially expressed genes, and subsets of genes defined by the significantly enriched GO Terms.
+`GSEPD` streamlines RNA-Seq analysis of complex samples with few replicates, such as human tissues, where metabolic and genetic factors cannot all be controlled statistically [@Stamm2019]. It needs two inputs: a count matrix whose columns are samples and whose rows are RefSeq NM and NR transcript identifiers, and a second table that associates each sample identifier with its treatment condition. Given both, GSEPD automates differential expression with DESeq2 [@DESeq] and functional analysis with goseq [@GOSeq], then generates heatmaps of the significantly differentially expressed genes and of the gene subsets defined by the significantly enriched GO terms.
 
-After gene sets are detected from a differential expression analysis, the results are merged into a novel `projection display' wherein each sample is scored according to each condition's multidimensional average expression. When the treatment samples are found to have a perturbed expression profile for a particular GO Term (geneset), all samples are scored on an axis ranging from control to treatment condition, and outliers or anomalous samples are readily apparent. Clustering quality of samples in a given geneset-space is quantified by the cluster's ``Validity score'' [@Validity] and an empirical permutation derived p-value. GO Terms with more genes than samples in your comparison will randomly appear enriched, so the Segregation P-value is used to determine if a GO Term is significantly segregating your samples.
+After gene sets are detected, the results are merged into the package's signature output, the ``projection display'': each sample is scored against each condition's multidimensional average expression. When the treatment samples show a perturbed profile for a particular GO term, all samples are scored on an axis running from the control to the treatment condition, and anomalous samples stand out. Clustering quality in a geneset's space is quantified by the cluster's ``Validity score'' [@Validity] and a permutation-derived p-value. A GO term with more genes than your comparison has samples can appear enriched by chance, so the Segregation P-value judges whether a GO term truly separates your samples.
 
 # Usage
 
-You'll need a prepared matrix of read-counts per transcript (Table \ref{MyT1}.) You can use HTSeq or RSEM or coverageBed, or any other generation method, so long as it ends with a table of counts by transcript ID. This software comes pre-packaged with a dataset based on the IlluminaBodyMap project, counted with coverageBed. The second prerequisite is a metadata table associating sample identifiers with their test-condition and a nickname to annotate figures with (see Table \ref{MyT2} for the included sample). Alternatively, the manual/Vignette for DESeq2 describes how to generate a dataset object from HTSeq read counts, you can also initialize GSEPD with the DESeqDataSet object instead of the counts matrix. By default this table will be normalized by DESeq during processing, but if you have a pre-normalized table, you can prevent the double normalization by setting renormalize=FALSE in the INIT() routine.
+You'll need a prepared matrix of read counts per transcript (Table \ref{MyT1}). Any counter will do --- HTSeq, RSEM, coverageBed --- so long as its output is a table of counts keyed by transcript ID. The package ships an example dataset from the IlluminaBodyMap project, counted with coverageBed. The second prerequisite is a metadata table giving each sample's test condition and a nickname used to annotate figures (Table \ref{MyT2}). The DESeq2 vignette describes how to build a dataset from HTSeq counts; you can also initialize GSEPD with a DESeqDataSet object instead of a counts matrix. By default the table is normalized by DESeq2 during processing; for a pre-normalized table, set `renormalize = FALSE` in `GSEPD_INIT` to avoid normalizing twice.
 
 ## Naming Conventions
 
-In `R`, column names are not allowed to have spaces or certain special characters like $+$ or /. As your sample names are the columns of the count table, this implies your sample names may not have special characters or spaces. When you load a table with invalid column headers, `R` may silently convert invalid characters into periods, thus ``Sample 1'' becomes ``Sample.1''. If your metadata table (where samples must be annotated) matches the original count table, it won't match this converted name, and you'll either get an error about samples not being found, or worse, an apparently successful run with invalid data. In later stages of the `GSEPD` process your test conditions also become column headers, and spaces will cause an error before completion. It's better to compare groups `test` vs `control` than `lung tissue` vs `healthy(-ish) person'.
+In `R`, column names cannot contain spaces or certain special characters such as $+$ or /. Your sample names are column headers of the count table, so they inherit this restriction. When you load a table with invalid headers, `R` may silently replace each invalid character with a period: ``Sample 1'' becomes ``Sample.1''. If your metadata table keeps the original name, it no longer matches, and you will either get an error about samples not being found or --- worse --- an apparently successful run on mismatched data. Test conditions become column headers too, in later stages, so they must follow the same rule. Prefer group names like `test` and `control` over `lung tissue` and `healthy(-ish) person`.
 
 ```{r dataload}
 library(rgsepd)
@@ -65,7 +72,7 @@ print.xtable(xT, scalebox = 0.75)
 xtable(T2, caption = "First few rows of the included IlluminaBodymapMeta dataset. See \\texttt{?IlluminaBodymapMeta} for more details. These are easy to build with a spreadsheet, saved to csv and R's builtin \\texttt{?read.csv}", label = 'MyT2')
 ```
 
-Next we'll sub-select $5,000$ genes from this set for speed.  Initialize the GSEPD object with the `GSEPD_INIT` function. Finally, to indicate which conditions will be tested as this dataset includes samples from `condition' A, B, and C, we use `GSEPD_ChangeConditions`.
+Next we subset $5,000$ genes from this set for speed, then create the GSEPD object with `GSEPD_INIT`. Because the dataset includes samples from conditions A, B, and C, we use `GSEPD_ChangeConditions` to say which pair is tested. Order matters: the first condition is the contrast numerator, so a positive log2 fold change means higher in A than in B.
 
 ```{r setup}
 isoform_ids <- Name_to_RefSeq(c("GAPDH", "HIF1A", "EGFR", "MYH7", "CD33", "BRCA2"))
@@ -79,7 +86,7 @@ G <- GSEPD_INIT(finalCounts = round(IlluminaBodymap[rows_of_interest, ]),
 G <- GSEPD_ChangeConditions(G, c("A", "B"))
 ```
 
-This should only take a moment, and it creates no folder in your working directory: `write_files = FALSE` keeps every table of the run in memory. The classic `OUT` folder is what you ask for afterwards with `exportGSEPD(G$result, "OUT")`. If you're familiar with R objects, you can explore the `G` object here and change default parameters, all set by `GSEPD_INIT`. We'll change some parameters now to demonstrate:
+This takes a moment and creates no folder in your working directory: `write_files = FALSE` keeps every table of the run in memory. You can still ask for the classic `OUT` folder afterwards with `exportGSEPD(G$result, "OUT")`. The `G` object carries all the defaults set by `GSEPD_INIT`, and you can explore and edit it directly. We'll change a few parameters to demonstrate:
 
 ```{r ParameterChanging, cache=FALSE}
 G$MAX_Genes_for_Heatmap <- 30
@@ -89,11 +96,11 @@ G$LIMIT$LFC <- log(2.50, 2)
 G$LIMIT$HARD <- FALSE
 ```
 
-Here we changed five default settings on the `G` master object. The parameters `MAX_Genes_for_Heatmap` and `MAX_GOs_for_Heatmap` cap how many rows you'll see on your final differential expression heatmap  (Figure \ref{fig:HM}) and the projection HMA file (Figure \ref{fig:HMA}), choosing the most significant rows so your figures are shorter. If you'd like a figure containing everything, make these values large.
+Here we changed five defaults on the `G` object. `MAX_Genes_for_Heatmap` and `MAX_GOs_for_Heatmap` cap the rows kept for the differential-expression heatmap (Figure \ref{fig:HM}) and the projection summary HMA (Figure \ref{fig:HMA}); the most significant rows are chosen, so the figures stay short. Make these values large to see everything.
 
-The parameter `MaxGenesInSet` controls the size of evaluated GO-Terms. Default is 30, here we reduce it to 12 for speed. Calculating projection significance for large sets can be slow. Also see `MinGenesInSet` for culling niche gene sets. The goal here is to limit our results to gene sets which are not too broad and not too narrow.
+`MaxGenesInSet` caps the size of evaluated GO terms. The default is 30; we reduce it to 12 for speed, because projection significance is slow to compute for large sets. `MinGenesInSet` prunes the other extreme. Together they keep results to gene sets that are neither too broad nor too narrow.
 
-The parameter `LIMIT$LFC` is the $\log_2$ minimum foldchange required for significance, here we've set it to require 250\% expression up or down (default is 200\%, at LFC=1). Finally `LIMIT$HARD` if `TRUE` (the default), means figures and plots will respect the specified p-value limits. Sometimes your comparison won't have any significant genes or GO-terms and later stages of the pipeline will error or quit. To force generation of all stages and plots of less-than-strictly significant sets, we have set the `LIMIT$HARD=FALSE`. You'll see messages during processing if very few genes would be strictly significant, as the system adjusts the threshold automatically. By default, limits are hard at $p=0.05$.
+`LIMIT$LFC` is the minimum $\log_2$ fold change required for significance. Here we require a 250\% change up or down; the default of 200\% corresponds to LFC=1. `LIMIT$HARD`, `TRUE` by default, makes figures respect the p-value limits; when a comparison yields no significant genes or GO terms, later stages will error or stop. We set `LIMIT$HARD = FALSE` so every stage still produces figures from less-stringent sets. The system adjusts thresholds automatically when few genes pass the strict limits, and says so in processing messages. By default, limits are hard at $p=0.05$.
 
 Now we're ready to run the pipeline:
 
@@ -102,9 +109,9 @@ G <- GSEPD_Process(G)
 res <- G$result
 ```
 
-This step can take a few minutes on a full genome-wide dataset. The run's figures and CSVs are written into the private temp workspace `write_files = FALSE` set up for you, and you read the tables out of the object with `resultTable(res, name)`; `exportGSEPD(res, "OUT")` writes them into a folder of your choosing when you want the classic run directory. If you change something and re-run, GSEPD reuses any file it finds with the same filename, so you don't have to wait for each step again, unless the filenames change. GSEPD's automation steps will convert gene identifiers, and GOSeq can take a few minutes as it runs on three differential expression sets (the upregulated, the downregulated, and the combined).
+This step can take a few minutes on a full genome-wide dataset. The run's figures and CSVs land in a private temp workspace; read the tables from the object with `resultTable(res, name)`, and call `exportGSEPD(res, "OUT")` when you want them in a folder of your choosing. When results are written to disk, GSEPD reuses any file it finds under the same name, so an unchanged step need not run again --- but if you edit a parameter and the old file remains, the old result is silently reused, so watch the filenames. Most of the runtime is goseq, which runs three times: on the upregulated, the downregulated, and the combined gene sets.
 
-We keep `res`, to retain information such as the normalized counts (wherein DESeq adjusted for library sequencing depths). This object is passed to further visualizations, such as heatmaps and PCA, and it is what tells rgsepd that you have the result in hand and want to plot on your own device.
+We keep `res` because it retains the normalized counts, adjusted by DESeq2 for library sequencing depth. Later visualization functions --- heatmaps, PCA --- take this object, and passing `res` is what tells rgsepd to draw on your own device rather than write files.
 
 ```{r GSEPD_Heatmap_PCA, results='hide'}
 print(isoform_ids)
@@ -152,7 +159,7 @@ stopifnot(file.exists(file.path(FIGS, "Batch.PCA.pdf")))
 cat(paste0(
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.6\\textwidth, page=1]{", FIGS, "/Batch.PCA.pdf}\n",
-  "\\caption{The Principle Components Analysis of All Genes from the batch-adjusted micro-dataset run of this section (adipose versus blood, illustrative batch column, design $\\sim$ Batch + Condition), drawn by \\texttt{GSEPD\\_PCA\\_Plot(Gb\\$result)} on a device the vignette opened. The tissue separation is carried by the condition contrast, estimated while accounting for the batch.}\n",
+  "\\caption{The Principal Components Analysis of All Genes from the batch-adjusted micro-dataset run of this section (adipose versus blood, illustrative batch column, design $\\sim$ Batch + Condition), drawn by \\texttt{GSEPD\\_PCA\\_Plot(Gb\\$result)} on a device the vignette opened. The tissue separation is carried by the condition contrast, estimated while accounting for the batch.}\n",
   "\\label{fig:BatchPCA}\n\\end{figure}\n"))
 ```
 
@@ -166,7 +173,7 @@ both cases.
 
 # Results
 
-Several tables are computed from each run. When `GSEPD_Process` is invoked the pre-specified conditions are compared, or when `GSEPD_ProcessAll` is invoked, each condition is tested against all others.  For each comparison, the tables carry the comparison in their name: for a condition named ``A'' with $N$ samples, versus ``B'' with $M$ samples, `exportGSEPD` writes your normalized counts as `DESEQ.counts.AxN.BxM.csv`. If one of your conditions has the letter `x` in it, please change the delimiter with something like `G$C2T_Delimiter <- 'z'` or other unused character.
+Each run computes several tables. `GSEPD_Process` compares the conditions you specified; `GSEPD_ProcessAll` tests every condition against every other. Each table carries the comparison in its name: for condition ``A'' with $N$ samples versus ``B'' with $M$ samples, `exportGSEPD` writes the normalized counts as `DESEQ.counts.AxN.BxM.csv`. The name joins condition and sample count with `x`, so if any condition name contains an `x`, change the delimiter to an unused character: `G$C2T_Delimiter <- 'z'`.
 
 ```{r tableinventory, echo = FALSE, results = 'asis'}
 cat("Every table of the run, in `res`, named as `exportGSEPD` writes them:\n\n")
@@ -175,8 +182,8 @@ cat(paste0("* `", names(resultTables(res)), "`\n", collapse = ""), "\n")
 
 ## Heatmap Organizational Clustering
 
-Each generated heatmap figure organizes the rows and columns such that similar profiles are adjacent. For this we use the default methods of `gplots::heatmap.2` which calls `hclust` on the supplied data. For gene heatmaps where you see numbers in each cell, representing the gene's expression value calculated by `DESeq2::varianceStabilizingTransformation`. For users who have pre-normalized their datasets, systemic re-normalization can be disabled at initialization with the `renormalize` parameter.
-The magnitude of a gene's expression might dominate the hierarchical clustering, so scaling is warranted. `GSEPD` will scale gene expression values within each row(gene) as a normal Gaussian by subtracting the row's mean and dividing out the standard deviation. Therefore it is dependent on the samples used in the figure, and hierarchical clustering with complete linkage is not guaranteed to be stable. To ensure some values of each specified color, the normalized color data is capped to a specifiable minimum and maximum (default 3) before heatmap.2's clustering is performed.
+Every heatmap orders its rows and columns so that similar profiles sit adjacent, using the default methods of `gplots::heatmap.2`, which calls `hclust` on the supplied data. In gene heatmaps, the numbers in each cell are expression values from `DESeq2::varianceStabilizingTransformation`; if you pre-normalized your data, the `renormalize` parameter at initialization skips the package's re-normalization.
+Because absolute expression levels could dominate the clustering, `GSEPD` standardizes each row (gene): it subtracts the row's mean and divides by its standard deviation. The result therefore depends on which samples are in the figure, and the hierarchical clustering is not guaranteed to be stable. Before clustering, the standardized values are capped at a configurable minimum and maximum (default 3) so that every color band on the scale is represented.
 
 ```{r MyT3}
 Annotated_Filtered <- resultTable(res, "annote_filter")
@@ -192,23 +199,23 @@ print(xT, scalebox = 0.70, include.rownames = FALSE)
 ```{r MyLaTeXT5Caption, echo = FALSE, results = 'asis'}
 Merge_File <- resultTable(res, "merge")
 xT <- xtable(head(Merge_File, n = 15L),
-             caption = "First few rows of the merge table, showing enriched GO Terms and each term's underlying gene expression averages per group. In the run folder this is GSEPD.RES.Ax4.Bx8.MERGE.csv. This data is central to the rgsepd package, defining the group centroids per GO-Term. It consists of the cross-product of the GO enrichment statistics and the DESeq differential expression and summarization. ",
+             caption = "First few rows of the merge table, showing enriched GO terms and each term's underlying gene expression averages per group. In the run folder this is GSEPD.RES.Ax4.Bx8.MERGE.csv. This data is central to the rgsepd package, defining the group centroids per GO term. It consists of the cross-product of the GO enrichment statistics and DESeq2 differential expression and summarization. ",
              label = 'MyT5')
 print(xT, scalebox = 0.50, include.rownames = FALSE)
 ```
 
-The PCA pair is the figure we drew ourselves above: `GSEPD_PCA_Plot(res)` put two pages on the device we opened, page 1 the analysis of all genes, page 2 of the differentially expressed genes only.
+The PCA pair is the figure we drew ourselves: `GSEPD_PCA_Plot(res)` put two pages on the device we opened --- all genes on page 1, differentially expressed genes only on page 2.
 
 ```{r PCAfigs, echo=FALSE, results='asis'}
 stopifnot(file.exists(file.path(FIGS, "GSEPD.PCA.pdf")))
 cat(paste0(
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.45\\textwidth, page=1]{", FIGS, "/GSEPD.PCA.pdf}\n",
-  "\\caption{The Principle Components Analysis of All Genes (GSEPD.PCA\\_AG.Ax4.Bx8.pdf in a file mode run), from the comparison Ax4 vs Bx8, drawn by \\texttt{GSEPD\\_PCA\\_Plot(res)} on the device we opened. This function annotates the top four major genes underlying each principle component dimension along each axis (by maximum absolute weight). Samples from the tested condition are marked in the comparison colors, here blue and gold. All genes and all samples are included. A true outlier sample can direct the principle components away from the differentiating genes, and all tested samples can show as a single cluster.}\n",
+  "\\caption{The Principal Components Analysis of All Genes (GSEPD.PCA\\_AG.Ax4.Bx8.pdf in a file mode run), from the comparison Ax4 vs Bx8, drawn by \\texttt{GSEPD\\_PCA\\_Plot(res)} on the device we opened. This function annotates the top four major genes underlying each principal component dimension along each axis (by maximum absolute weight). Samples from the tested condition are marked in the comparison colors, here blue and gold. All genes and all samples are included. A true outlier sample can direct the principal components away from the differentiating genes, and all tested samples can show as a single cluster.}\n",
   "\\label{fig:PCA_AG}\n\\end{figure}\n\n",
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.45\\textwidth, page=2]{", FIGS, "/GSEPD.PCA.pdf}\n",
-  "\\caption{The Principle Components Analysis of only Differentially Expressed Genes (GSEPD.PCA\\_DEG.Ax4.Bx8.pdf in a file mode run), from the comparison Ax4 vs Bx8: page 2 of the same \\texttt{GSEPD\\_PCA\\_Plot(res)} call. This function annotates the top four major genes underlying each principle component dimension along each axis (by maximum absolute weight). Samples from the tested condition are marked in the comparison colors, here blue and gold, with the non-comparison samples marked as black `Other'. \\textbf{Because we're only reviewing genes found to be differentially expressed, this plot is guaranteed to show separation of your samples, sometimes spuriously.}}\n",
+  "\\caption{The Principal Components Analysis of only Differentially Expressed Genes (GSEPD.PCA\\_DEG.Ax4.Bx8.pdf in a file mode run), from the comparison Ax4 vs Bx8: page 2 of the same \\texttt{GSEPD\\_PCA\\_Plot(res)} call. This function annotates the top four major genes underlying each principal component dimension along each axis (by maximum absolute weight). Samples from the tested condition are marked in the comparison colors, here blue and gold, with the non-comparison samples marked as black ``Other''. \\textbf{Because we're only reviewing genes found to be differentially expressed, this plot is guaranteed to show separation of your samples, sometimes spuriously.}}\n",
   "\\label{fig:PCA_DEG}\n\\end{figure}\n"))
 ```
 
@@ -228,15 +235,15 @@ Pairs_File <- substring(Pairs_File[1], 0, nchar(Pairs_File[1]) - 4) #trim the .p
 cat(paste0(
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.45\\textwidth]{", figdir, "/DESEQ.Volcano.Ax4.Bx8.png}\n",
-  "\\caption{DESEQ.Volcano.Ax4.Bx8.png is the `volcano' plot from the comparison Ax4 vs Bx8. Here, the horizontal axis is the relative fold-change between conditions, and the vertical is significance. A left-right balanced figure indicates similar numbers of genes found up and down-regulated. The bundled IlluminaBodymap dataset does not have biological replicates, causing the Volcano plot to show too many significant genes. }\n",
+  "\\caption{DESEQ.Volcano.Ax4.Bx8.png is the ``volcano'' plot from the comparison Ax4 vs Bx8. Here, the horizontal axis is the relative fold-change between conditions, and the vertical is significance. A left-right balanced figure indicates similar numbers of genes found up and down-regulated. The bundled IlluminaBodymap dataset does not have biological replicates, causing the Volcano plot to show too many significant genes. }\n",
   "\\label{fig:Volcano}\n\\end{figure}\n\n",
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.9\\textwidth]{", figdir, "/GSEPD.HMA.Ax4.Bx8.pdf}\n",
-  "\\caption{GSEPD.HMA.Ax4.Bx8.pdf is the projection display summary heatmap from the comparison Ax4 vs Bx8. Here, as in a normal heatmap, your samples are columns, and rows are GO Terms with significant segregation ability. All rows and columns are arranged to cluster. The color in each cell represents the sample's Alpha score for that GO Term, with blue indicating similarity to class `A', and the gold indicating similarity to class `B'. The unlabeled top row indicates the comparison categories, also seen on the sample labels along the bottom (A, B, or C). Any white dots indicate the sample was distant from the axis between conditions, so the color should be interpreted with caution or investigated further. The most interesting results from GSEPD are here, when unclassified samples (Blood/C) are scored as similar to either of the tested conditions on a geneset-by-geneset basis. Both the Alpha table and Beta table are summarized in the HMA figure.}\n",
+  "\\caption{GSEPD.HMA.Ax4.Bx8.pdf is the projection display summary heatmap from the comparison Ax4 vs Bx8. Here, as in a normal heatmap, your samples are columns, and rows are GO terms with significant segregation ability. All rows and columns are arranged to cluster. The color in each cell represents the sample's Alpha score for that GO term, with blue indicating similarity to class ``A'', and gold indicating similarity to class ``B''. The unlabeled top row indicates the comparison categories, also seen on the sample labels along the bottom (A, B, or C). Any white dots indicate the sample was distant from the axis between conditions, so the color should be interpreted with caution or investigated further. The most interesting results from GSEPD are here, when unclassified samples (Blood/C) are scored as similar to either of the tested conditions on a geneset-by-geneset basis. Both the Alpha table and Beta table are summarized in the HMA figure.}\n",
   "\\label{fig:HMA}\n\\end{figure}\n\n",
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.9\\textwidth]{", figdir, "/GSEPD.HMG.Ax4.Bx8.pdf}\n",
-  "\\caption{GSEPD.HMG.Ax4.Bx8.pdf is a simplified projection display summary heatmap from the comparison Ax4 vs Bx8. Here, as in a normal heatmap, your samples are columns, and rows are GO Terms with significant segregation ability. All rows and columns are arranged to cluster. The color in each cell represents the sample's Gamma(1/2) score for that GO Term, with blue indicating similarity to class `A', and the gold indicating similarity to class `B'. The unlabeled top row indicates the comparison categories, also seen on the sample labels along the bottom (A, B, or C). Black areas indicate the sample was distant from both conditions. The most interesting results from GSEPD are here, when unclassified samples (Blood/C) are scored as similar to either of the tested conditions on a geneset-by-geneset basis. Both the Gamma1 table and Gamma2 table are summarized in this HMG figure.}\n",
+  "\\caption{GSEPD.HMG.Ax4.Bx8.pdf is a simplified projection display summary heatmap from the comparison Ax4 vs Bx8. Here, as in a normal heatmap, your samples are columns, and rows are GO terms with significant segregation ability. All rows and columns are arranged to cluster. The color in each cell represents the sample's Gamma(1/2) score for that GO term, with blue indicating similarity to class ``A'', and gold indicating similarity to class ``B''. The unlabeled top row indicates the comparison categories, also seen on the sample labels along the bottom (A, B, or C). Black areas indicate the sample was distant from both conditions. The most interesting results from GSEPD are here, when unclassified samples (Blood/C) are scored as similar to either of the tested conditions on a geneset-by-geneset basis. Both the Gamma1 table and Gamma2 table are summarized in this HMG figure.}\n",
   "\\label{fig:HMG}\n\\end{figure}\n\n",
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.90\\textwidth]{", figdir, "/SCGO/", Pairs_File, ".pdf}\n",
@@ -247,27 +254,27 @@ cat(paste0(
 ```{r AlphaBetaTables, echo = FALSE, results = 'asis'}
 Alpha_File <- resultTable(res, "alpha")
 xT <- xtable(head(Alpha_File, n = 10L)[, c(1, 2, 3, 4, 5, 9, 13)],
-             caption = "First ten rows of the Alpha table (GSEPD.Alpha.Ax4.Bx8.csv in the run folder) showing the group projection scores for each sample, these directly correspond to the colors in the HMA file. Where the HMA displays only significant sets, the Alpha table continues for all tested GO Terms. Both the Alpha table and Beta table are summarized in Figure \\ref{fig:HMA}.",
+             caption = "First ten rows of the Alpha table (GSEPD.Alpha.Ax4.Bx8.csv in the run folder) showing the group projection scores for each sample, these directly correspond to the colors in the HMA file. Where the HMA displays only significant sets, the Alpha table continues for all tested GO terms. Both the Alpha table and Beta table are summarized in Figure \\ref{fig:HMA}.",
              label = 'TableAlpha')
 print(xT, scalebox = 0.80, include.rownames = TRUE)
 Beta_File <- resultTable(res, "beta")
 xT <- xtable(head(Beta_File, n = 10L)[, c(1, 2, 3, 4, 5, 9, 13)],
-             caption = "First ten rows of the Beta table (GSEPD.Beta.Ax4.Bx8.csv in the run folder) showing the linear divergence (distance to axis) for each sample, high values here would be annotated with white dots on the HMA file to indicate that a sample is not falling on the axis. Non-tested samples are expected to frequently have high values here, the C group was not part of the A vs B comparison.  Where the HMA displays only significant sets, the Beta table continues for all tested GO Terms. Both the Alpha table and Beta table are summarized in Figure \\ref{fig:HMA}.",
+             caption = "First ten rows of the Beta table (GSEPD.Beta.Ax4.Bx8.csv in the run folder) showing the linear divergence (distance to axis) for each sample, high values here would be annotated with white dots on the HMA file to indicate that a sample is not falling on the axis. Non-tested samples are expected to frequently have high values here, the C group was not part of the A vs B comparison. Where the HMA displays only significant sets, the Beta table continues for all tested GO terms. Both the Alpha table and Beta table are summarized in Figure \\ref{fig:HMA}.",
              label = 'TableBeta')
 print(xT, scalebox = 0.80, include.rownames = TRUE)
 Gamma1_File <- resultTable(res, "hmg1")
 xT <- xtable(head(Gamma1_File, n = 10L)[, c(1, 2, 3, 4, 5, 9, 13)],
-             caption = "First ten rows of the Gamma1 table (GSEPD.HMG1.Ax4.Bx8.csv in the run folder) showing the z-scaled distance to the Group1 centroid for each sample, these directly correspond to the colors in the HMG file. Where the HMG displays only significant sets, the Gamma table continues for all tested GO Terms. Both the Gamma1 and Gamma2 tables are summarized in Figure \\ref{fig:HMG}. Distance is normalized to dimensionality by scaling between the centroids. Thus a score of 0 means the sample resides on the centroid, and a score of 1 means it resides on the opposite class centroid, or equidistant.",
+             caption = "First ten rows of the Gamma1 table (GSEPD.HMG1.Ax4.Bx8.csv in the run folder) showing the z-scaled distance to the Group1 centroid for each sample, these directly correspond to the colors in the HMG file. Where the HMG displays only significant sets, the Gamma table continues for all tested GO terms. Both the Gamma1 and Gamma2 tables are summarized in Figure \\ref{fig:HMG}. Distance is normalized to dimensionality by scaling between the centroids. Thus a score of 0 means the sample resides on the centroid, and a score of 1 means it resides on the opposite class centroid, or equidistant.",
              label = 'TableGamma1')
 print(xT, scalebox = 0.80, include.rownames = TRUE)
 Gamma2_File <- resultTable(res, "hmg2")
 xT <- xtable(head(Gamma2_File, n = 10L)[, c(1, 2, 3, 4, 5, 9, 13)],
-             caption = "First ten rows of the Gamma2 table (GSEPD.HMG2.Ax4.Bx8.csv in the run folder) showing the z-scaled distance to the Group2 centroid for each sample, these directly correspond to the colors in the HMG file. Where the HMG displays only significant sets, the Gamma table continues for all tested GO Terms. Both the Gamma1 and Gamma2 tables are summarized in Figure \\ref{fig:HMG}. Distance is normalized to dimensionality by scaling between the centroids. Thus a score of 0 means the sample resides on the centroid, and a score of 1 means it resides on the opposite class centroid, or equidistant.",
+             caption = "First ten rows of the Gamma2 table (GSEPD.HMG2.Ax4.Bx8.csv in the run folder) showing the z-scaled distance to the Group2 centroid for each sample, these directly correspond to the colors in the HMG file. Where the HMG displays only significant sets, the Gamma table continues for all tested GO terms. Both the Gamma1 and Gamma2 tables are summarized in Figure \\ref{fig:HMG}. Distance is normalized to dimensionality by scaling between the centroids. Thus a score of 0 means the sample resides on the centroid, and a score of 1 means it resides on the opposite class centroid, or equidistant.",
              label = 'TableGamma2')
 print(xT, scalebox = 0.80, include.rownames = TRUE)
 ```
 
-The full-detail heatmap of the genes found significantly expressed is `GSEPD_DEGHeatmap`. The pipeline writes it (and the smaller variants) as files; given `res`, it draws on the device you opened, as here.
+`GSEPD_DEGHeatmap` draws the full-detail heatmap of the differentially expressed genes. The pipeline writes it, and its smaller variants, as files; given `res`, it draws on the device you opened, as here.
 
 ```{r HMfigdraw, results='hide'}
 figpdf("HM", width = 8, height = 10)
@@ -279,11 +286,11 @@ invisible(grDevices::dev.off())
 cat(paste0(
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.7\\textwidth]{", FIGS, "/HM.pdf}\n",
-  "\\caption{The full-detail differential expression heatmap, drawn by \\texttt{GSEPD\\_DEGHeatmap(res)} on the device we opened. Each row is scaled such that the lowest values are blue and the highest are gold (default colors are changable in GSEPD\\_INIT). The numbers within each cell are the expression values as variance-stabilized normalized counts, similar to a log transform, provided by DESeq2. Across the top, between the sample clustering dendrogram and the heatmap itself is a colorbar annotating which samples belong to which comparison group, for this differential expression blue vs gold. Black corresponds to extraneous samples, contributing context. The pipeline's own version of this figure adds the number of genes to the filename, and generates variations with less information as HMS files (compared samples only) and HM- files (minimal figure without details).}\n",
+  "\\caption{The full-detail differential expression heatmap, drawn by \\texttt{GSEPD\\_DEGHeatmap(res)} on the device we opened. Each row is scaled such that the lowest values are blue and the highest are gold (default colors are changeable in GSEPD\\_INIT). The numbers within each cell are the expression values as variance-stabilized normalized counts, similar to a log transform, provided by DESeq2. Across the top, between the sample clustering dendrogram and the heatmap itself is a colorbar annotating which samples belong to which comparison group, for this differential expression blue vs gold. Black corresponds to extraneous samples, contributing context. The pipeline's own version of this figure adds the number of genes to the filename, and generates variations with less information as HMS files (compared samples only) and HM- files (minimal figure without details).}\n",
   "\\label{fig:HM}\n\\end{figure}\n"))
 ```
 
-The per-geneset figures are drawn on request: you name the GO Term, and (for the projection display) the page. Here we take the first significant set of the merge table.
+The per-geneset figures are drawn on request: pass the GO term to `GSEPD_PCA_Spec` and `GSEPD_Projection_Plot`. The projection figure spans multiple pages of gene pairs, so its call also names a page. Here we take the first significant set of the merge table.
 
 ```{r pergeneset, results='hide'}
 merge <- resultTable(res, "merge")
@@ -301,11 +308,11 @@ invisible(grDevices::dev.off())
 cat(paste0(
   "\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.45\\textwidth, page=1]{", FIGS, "/SCGO.Projection.pdf}\n",
-  "\\caption{The projection page for GO Term ", go, " (", length(genes), " genes), drawn by \\texttt{GSEPD\\_Projection\\_Plot(res, \"", go, "\", page = 1)}: the central axis between two groups as a black line (with ends annotated Ax4 and Bx8), and each sample's closest point along the line. The generated version of this figure has half as many pages as genes in the set, so we can display pairs as two-dimensional scatterplots. It's a workaround to the problem of displaying an N-dimensional scatterplot. For sets with fewer than 11 genes, full pairings are viewable with the Pairs file, Figure \\ref{fig:PAIRS}.}\n",
+  "\\caption{The projection page for GO term ", go, " (", length(genes), " genes), drawn by \\texttt{GSEPD\\_Projection\\_Plot(res, \"", go, "\", page = 1)}: the central axis between two groups as a black line (with ends annotated Ax4 and Bx8), and each sample's closest point along the line. The generated version of this figure has half as many pages as genes in the set, so we can display pairs as two-dimensional scatterplots. It's a workaround to the problem of displaying an N-dimensional scatterplot. For sets with fewer than 11 genes, full pairings are viewable with the Pairs file, Figure \\ref{fig:PAIRS}.}\n",
   "\\label{fig:GSEPD}\n\\end{figure}\n",
   "\n\\begin{figure}[p]\n\\centering\n",
   "\\includegraphics[width=0.45\\textwidth]{", FIGS, "/SCGO.Scatter.pdf}\n",
-  "\\caption{The Scatter figure is similar to the PCA files, but the gene set is restricted to those within a given, significant, GO Term (here ", go, ", drawn by \\texttt{GSEPD\\_PCA\\_Spec}). As in the PCA file, genes driving the principle components are annotated along the axes. At the bottom of the figure, statistics are given pertaining to this group. All such data is available in tables, but this Scatter plot helps the user see which samples behave like which groups. Depending on the number of genes relative to the number of samples, different PCA formulas may be used. For a set with only two genes, this figure can directly display the expression values as normalized counts, the same as found on the expression heatmap (Fig. \\ref{fig:HM}.)}\n",
+  "\\caption{The Scatter figure is similar to the PCA files, but the gene set is restricted to those within a given, significant, GO term (here ", go, ", drawn by \\texttt{GSEPD\\_PCA\\_Spec}). As in the PCA file, genes driving the principal components are annotated along the axes. At the bottom of the figure, statistics are given pertaining to this group. All such data is available in tables, but this Scatter plot helps the user see which samples behave like which groups. Depending on the number of genes relative to the number of samples, different PCA formulas may be used. For a set with only two genes, this figure can directly display the expression values as normalized counts, the same as found on the expression heatmap (Fig.~\\ref{fig:HM}).}\n",
   "\\label{fig:Scatter}\n\\end{figure}\n"))
 ```
 

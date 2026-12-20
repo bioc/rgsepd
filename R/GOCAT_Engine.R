@@ -55,7 +55,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
     # GSEPD_Projection_Plot(), GSEPD_PCA_Spec() and GSEPD_Pairs_Plot().
     outfile=file.path(GSEPD$Output_Folder, paste0("SCA.GSEPD.",C2T[1],".",C2T[2],".pdf"))
     Message_Generate(outfile)
-    pdf(outfile)
+    pdf(outfile, bg = "white")
     for(i in seq(1,length(cats)-1,2)){
       #print(paste(cats[i],cats[i+1]))
       DIM_1=AssembleGOSTAT(cats[i])
@@ -63,7 +63,8 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
       xs=(DIM_1$DataProjection$alpha) #GOSet 1 axis score
       ys=(DIM_2$DataProjection$alpha) #GOSet 2 axis score
       plot(x=xs, y=ys, main=paste(ncol(finalCounts), "Samples by 2 GO:Terms"),
-           xlab=paste(Type2,DIM_1$Name,Type1, sep=" - "), ylab=paste(Type2,DIM_2$Name,Type1, sep=" - "),
+           xlab=.alphaAxisLabel(Type1, DIM_1$Name, Type2),
+           ylab=.alphaAxisLabel(Type1, DIM_2$Name, Type2),
            pch=pchs, col=cols )
       legend("topleft",legend=c(GSEPD$Conditions[1],GSEPD$Conditions[2],"Other"),pch=c(1,2,3),col=c(GSEPD$COLORS[1],GSEPD$COLORS[3],1))
     }
@@ -125,7 +126,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
           GSEPD_Pairs_Plot(GSEPD, M.data$REFSEQ[roi], GONames[i], GOPs[i], Segregation_PV[i])
         }
         # per-geneset scatter file; on the caller's device this is GSEPD_PCA_Spec()
-        pdf(file.path(GSEPD$Output_SCGO, paste0("Scatter.",C2T[1],".",C2T[2],".GO",substring(cats[i],4),".pdf")))
+        pdf(file.path(GSEPD$Output_SCGO, paste0("Scatter.",C2T[1],".",C2T[2],".GO",substring(cats[i],4),".pdf")), bg = "white")
           GSEPD_PCA_Spec(GSEPD=GSEPD,GOT=cats[i],MDATA=M.data)
           title(sub=sprintf("%d Genes / %d Samples / GOSeq p=%f / segregation p=%f",deg_ngenes, ncol(finalCounts), GOPs[i], Segregation_PV[i]))
         dev.off()
@@ -197,6 +198,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
                 height=6+length(sr)/7, width=6+ncol(zOM)*0.33)
       heatmap.2(zOM[sr,], labRow=GONames[sr],
             scale="none", trace="none", margins=c(10,35),
+            lwid=c(1.1, 4), lhei=c(2.2, 6),
             cexRow=1.25, labCol=ColumnLabels, cellnote=cellnote[sr,],
             notecex=3, notecol="white",
             ColSideColors=ColLabelColors, RowSideColors=RowLabelColors,
@@ -216,6 +218,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
                 height=6+length(sr)/7, width=6+ncol(zOM)*0.33)
       heatmap.2(zOM[sr,], labRow=GONames[sr],
                 scale="none", trace="none", margins=c(10,35),
+                lwid=c(1.1, 4), lhei=c(2.2, 6),
                 cexRow=1.25,labCol=ColumnLabels,
                 ColSideColors=ColLabelColors, RowSideColors=RowLabelColors,
                 col=GSEPD$COLORFUNCTION);
@@ -232,7 +235,7 @@ GSEPD_ProjectionProcessor <- function(GSEPD) {
 #thought this would be taken care of above, but the GO term whitelist could create entries with invalid gene counts.
         # per-geneset projection pages file; on the caller's device this is
         # GSEPD_Projection_Plot(res, GO_Term, page)
-        pdf(file.path(GSEPD$Output_SCGO, paste0("GSEPD.", C2T[1],".",C2T[2],".GO",substring(cats[j],4),".pdf")))
+        pdf(file.path(GSEPD$Output_SCGO, paste0("GSEPD.", C2T[1],".",C2T[2],".GO",substring(cats[j],4),".pdf")), bg = "white")
         nGenes=length(unique(thisDEG$REFSEQ))
         if(nGenes>1){
           for(i in seq(1,nGenes-1,2))
