@@ -32,4 +32,3 @@ G <- list(Conditions = c("a", "b"), C2T = c("ax2", "bx2"),
 GSEPD_ResultFiles(G)          # canonical inventory of run filenames
 }
 }
-\keyword{internal}

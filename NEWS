@@ -118,7 +118,10 @@ CHANGES IN VERSION 1.48
  - SMALL API NARROWING (user-visible): deTable, goTables, projections and
    resultVersions are no longer exported; read tables with resultTables(x) and
    resultTable(x, name). GSEPD_ResultFiles is internal (it stays documented, and
-   GSEPD_Process(value = "result") is the way to collect a run).
+   GSEPD_Process(value = "result") is the way to collect a run). GSEPD_PullDEG
+   is internal as well: the identifier vector it returned is the run's
+   differential expression table, \code{resultTable(x, "de")}, subset to your
+   own adjusted-p threshold.
 
  - NEW: optional batch column. GSEPD_INIT(..., batch = "<column>") models a
    sample batch column in DESeq2 (design = ~ batch + Condition), estimating
