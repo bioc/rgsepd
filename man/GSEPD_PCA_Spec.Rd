@@ -20,7 +20,7 @@ a boolean value, when FALSE, default behavior is to color points to match the te
 current when you call it: no device is opened and no file is written, so call
 \code{png()}, \code{pdf()} or use the graphics pane first.}
 \note{
-This function uses either princomp() or prcomp() as neccesary, depending on sample count vs gene count.}
+This function uses either princomp() or prcomp() as necessary, depending on sample count vs gene count.}
 \examples{
   data(BodymapMicroResult)  # a small completed run: BodymapMicro, adipose vs blood
   G <- GSEPD_ChangeOutput(resultConfig(BodymapMicroResult),

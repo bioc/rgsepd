@@ -1,7 +1,7 @@
 \name{GSEPD_PCA_Plot}
 \alias{GSEPD_PCA_Plot}
 %- Also NEED an '\alias' for EACH other topic documented here.
-\title{Principle Components Analysis figure generation}
+\title{Principal Components Analysis figure generation}
 \description{After processing the pipeline, users may want to have further PCA figures generated. This function takes a completed GSEPD object and generates informative figures, based on the differentially expressed genes.}
 \usage{
 GSEPD_PCA_Plot(GSEPD, customColors=FALSE)
