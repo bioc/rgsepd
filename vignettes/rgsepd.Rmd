@@ -13,6 +13,9 @@ vignette: >
 output:
   pdf_document:
     fig_caption: true
+header-includes:
+  - \usepackage{setspace}
+  - \setstretch{1.15}
 editor_options:
   chunk_output_type: inline
 ---
@@ -25,6 +28,10 @@ Sys.setenv(TEXINPUTS = paste0(getwd(), ":"),
            BIBINPUTS = paste0(getwd(), ":"),
            BSTINPUTS = paste0(getwd(), ":"))
 library(xtable)
+# Print xtable output as pure LaTeX: the default banner comment lines start
+# with %, which pandoc treats as markdown text rather than raw LaTeX, so they
+# leak into the rendered PDF as stray lines.
+options(xtable.comment = FALSE)
 # Figures the vignette draws itself go here, in the build directory.
 FIGS <- "figs"
 dir.create(FIGS, showWarnings = FALSE)
