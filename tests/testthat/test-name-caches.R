@@ -29,7 +29,10 @@ test_that("only the cache a caller asks for is built, and the read behind it is 
   warm <- (proc.time() - b)[[3]]
   expect_setequal(intersect(all_names, ls(envir = g, all.names = TRUE)), c("REFSEQ", "R2H", "R2E"))
   expect_lt(warm, cold)
-  expect_lt(cold, 3)
+  # deliberately no absolute-time ceiling: cold-build cost is hardware speed,
+  # not pipeline behaviour (the Bioconductor kunpeng2 builder measured 4.3s
+  # where a local Mac measures ~1s). The setequal checks above pin what the
+  # cold call builds, which is what a ceiling was only ever guarding.
 
   # the ENTREZID-keyed tables are a separate read, built on their own first use
   expect_identical(rgsepd:::EG_to_Name("1956"), "EGFR")
