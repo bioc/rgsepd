@@ -29,6 +29,15 @@ CHANGES IN VERSION 1.48
  - NEW: figures are drawn on white PDF backgrounds. R's pdf() default is
    transparent, which is hard to read in dark-mode viewers.
 
+ - CHANGED: figure annotation follow-ups from the same review. Genes with
+   no display name are labeled with unique positional placeholders
+   (row_17) in figure margins, where repeated "NA" labels were ambiguous;
+   result tables keep their "NA" semantics unchanged. Heatmap and
+   projection color keys are now sized against the plot instead of taking
+   a fixed share of the page, which stretched the legend on tall figures.
+   The projection axis caption names its two conditions in the order the
+   scale increases, matching the data.
+
  - FIXED: the display-name lookup returned nothing for genes missing
    from the human cache; it now answers "NA", matching the sibling
    lookups. The previous NULL could strip row names silently, which made
