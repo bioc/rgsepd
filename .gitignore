@@ -13,3 +13,5 @@ vignettes/rgsepd-concordance.tex
 vignettes/rgsepd.log
 vignettes/rgsepd.synctex.gz
 vignettes/rgsepd.tex
+tests/testthat/_problems/
+Rplots.pdf
